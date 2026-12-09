@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moja nauka</title>
+<meta name="claude:search" content="Strona do nauki przed kartkówkami: najważniejsze fakty z każdego tematu, fiszki, testy wyboru na zrozumienie i zadania otwarte z wzorcowymi odpowiedziami. Zapamiętuje postęp, poprawne odpowiedzi oraz czas nauki w poszczególne dni. Działy: biologia (skład chemiczny organizmów, znaczenie wody) i fizyka (siły, zasady dynamiki, siła wypadkowa) z kalkulatorem siły wypadkowej. Przypomina zeszyt ćwiczeń połączony z aplikacją do fiszek.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: spokojny, przyjazny korepetytor; jasno, konkretnie, bez infantylizmu.
+   IDEA: zeszyt laboratoryjny + układ okresowy – tematy jak kafelki pierwiastków.
+   PICTURE: pasek z kafelkami pierwiastków (C H O N P S) i cząsteczka wody; w temacie – sama praca (fiszka, pytanie).
+   COLOUR and TYPE: głęboki morski turkus jako pole, jasna akwa jako wsparcie, koral jako akcent; Lexend w tytułach, Atkinson Hyperlegible w tekście.
+   LAYOUT: jedna kolumna do 900px, duże przyciski pod palec (iPad), zakładki trybów u góry tematu. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0c1716);--ink:light-dark(#10201e,#e6f0ee);--mut:light-dark(#4f6662,#9db5b0);
+--teal:light-dark(#0b625b,#2a8f85);--teal2:light-dark(#08504a,#1f6e66);--aqua:light-dark(#e3f3f0,#132b28);
+--coral:light-dark(#d9482d,#ff7a5c);--line:light-dark(#d3e3df,#24403b);--card:light-dark(#ffffff,#112220);
+--ok:light-dark(#1d7f46,#4cc47f);--okbg:light-dark(#e4f5ea,#143222);--bad:light-dark(#bf3324,#ff7b6b);--badbg:light-dark(#fbe9e6,#3a1a16)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:Lexend,system-ui,sans-serif;line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,5vw,44px);font-weight:600}h2{font-size:clamp(22px,3vw,28px);font-weight:600}h3{font-size:19px;font-weight:600}
+.top{background:var(--teal);color:#fff;padding:22px max(5vw,16px) 26px}
+.top .in{max-width:900px;margin:auto;display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.top p{margin:4px 0 0;opacity:.88}
+.tiles{display:flex;gap:6px}
+.el{width:46px;height:52px;border-radius:7px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);display:grid;place-items:center;font:600 20px Lexend,sans-serif;position:relative}
+.el small{position:absolute;top:3px;left:5px;font:500 9px Lexend,sans-serif;opacity:.8}
+.el.hot{background:var(--coral);border-color:transparent}
+main{max-width:900px;margin:auto;padding:22px max(4vw,14px) 60px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 22px}
+.stat{background:var(--aqua);border-radius:12px;padding:12px 14px}
+.stat b{display:block;font:600 clamp(22px,4vw,30px) Lexend,sans-serif}
+.stat span{color:var(--mut);font-size:14px}
+.subj{margin:8px 0 26px}.subj>h2{margin-bottom:12px}
+.tcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
+.code{width:62px;height:62px;border-radius:10px;background:var(--teal);color:#fff;display:grid;place-items:center;font:600 22px Lexend,sans-serif}
+.meta{color:var(--mut);font-size:14px;margin:2px 0 8px}
+.bar{height:10px;background:var(--aqua);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--teal);border-radius:6px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+button,.btn{font:600 16px Lexend,system-ui,sans-serif;min-height:46px;padding:10px 16px;border-radius:11px;border:1.5px solid var(--teal);background:var(--teal);color:#fff;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;touch-action:manipulation}
+button.ghost,.btn.ghost{background:transparent;color:var(--teal)}
+:root[data-theme=dark] button.ghost{color:#7fd6cb}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) button.ghost,:root:not([data-theme=light]) .btn.ghost{color:#7fd6cb}}
+button.coral{background:var(--coral);border-color:var(--coral)}
+button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.back{background:none;border:0;color:var(--teal);padding:8px 0;min-height:44px;font-size:16px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;margin:12px 0 16px;border-bottom:1px solid var(--line)}
+.tabs button{flex:none;background:transparent;color:var(--ink);border-color:var(--line)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}.chips button{background:transparent;color:var(--ink);border-color:var(--line)}.chips button.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.calc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.calc label{display:grid;gap:4px;font-size:14px;color:var(--mut)}.calc input,.calc select{font:16px 'Atkinson Hyperlegible',sans-serif;min-height:46px;padding:8px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+@media(max-width:520px){.calc{grid-template-columns:1fr 1fr}.calc label:last-child{grid-column:1/-1}}
+.tabs button.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.sec{border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px;background:var(--card)}
+.sec h3{margin-bottom:8px}.sec p{margin:8px 0}
+.book{float:right;font-size:13px;color:var(--mut);background:var(--aqua);border-radius:20px;padding:2px 10px;margin-left:8px}
+.why{background:var(--aqua);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:16px}
+.why b{color:var(--teal)}
+.trap{border-left:4px solid var(--coral);padding:6px 12px;margin-top:10px;font-size:16px}
+.chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
+.chain span{background:var(--aqua);border-radius:8px;padding:6px 10px;font-weight:700;font-size:15px}
+.chain em{color:var(--coral);font-style:normal;font-weight:700}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+th{font-family:Lexend,sans-serif;font-weight:500;font-size:14px;color:var(--mut)}
+.hb{display:grid;grid-template-columns:9em minmax(0,1fr) 3.2em;gap:8px;align-items:center;margin:5px 0;font-size:15px}
+.hb .bar{height:16px}.hb b{text-align:right;white-space:nowrap}
+.hb .bar i.c{background:var(--coral)}
+.mol{max-width:300px;margin:6px auto 0;display:block;width:100%}
+.flash{background:var(--card);border:2px solid var(--teal);border-radius:18px;min-height:240px;padding:26px 22px;display:flex;flex-direction:column;justify-content:center;text-align:center;gap:14px}
+.flash .f{font:600 clamp(24px,4vw,32px) Lexend,sans-serif}
+.flash .b{font-size:19px;border-top:1px dashed var(--line);padding-top:14px}
+.cnt{color:var(--mut);font-size:14px;text-align:center;margin:10px 0}
+.q{font:500 20px/1.35 Lexend,sans-serif;margin:6px 0 14px}
+.opts{display:grid;gap:9px}
+.opt{text-align:left;justify-content:flex-start;background:var(--card);color:var(--ink);border:1.5px solid var(--line);font:400 17px/1.4 "Atkinson Hyperlegible",sans-serif;padding:12px 14px}
+.opt.good{background:var(--okbg);border-color:var(--ok)}.opt.wrong{background:var(--badbg);border-color:var(--bad)}
+.fb{margin-top:14px;border-radius:12px;padding:12px 14px;background:var(--aqua)}
+.fb.good b:first-child{color:var(--ok)}.fb.wrong b:first-child{color:var(--bad)}
+textarea{width:100%;min-height:130px;font:17px/1.5 "Atkinson Hyperlegible",sans-serif;padding:12px;border-radius:11px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.model{background:var(--aqua);border-radius:12px;padding:12px 14px;margin-top:12px}
+.pts label{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.pts input{width:24px;height:24px;flex:none;accent-color:var(--teal);margin-top:1px}
+.pill{display:inline-block;font-size:13px;border-radius:20px;padding:1px 9px;font-weight:700}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.no{background:var(--badbg);color:var(--bad)}.pill.nn{background:var(--aqua);color:var(--mut)}
+.tip{background:var(--aqua);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:16px}
+.list{list-style:none;margin:0;padding:0}.list li{padding:10px 0;border-bottom:1px solid var(--line)}
+.big{font:600 clamp(40px,8vw,64px) Lexend,sans-serif;color:var(--teal);line-height:1}
+.sync{font-size:13px;color:var(--mut);text-align:center;margin-top:30px}
+.day{margin-bottom:16px}.day h3{font-size:17px;margin-bottom:4px}
+@media(max-width:600px){.tiles .el:nth-child(n+5){display:none}.stats{gap:6px}.stat{padding:10px}.tcard{grid-template-columns:minmax(0,1fr)}.code{width:50px;height:50px;font-size:18px}.hb{grid-template-columns:6.5em minmax(0,1fr) 3em}
+table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.fb,.model,.flash .b{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top"><div class="in">
+<div><h1>Moja nauka</h1><p>Najpierw poznaj najważniejsze, potem sprawdź, czy rozumiesz.</p></div>
+<div class="tiles" aria-hidden="true"><div class="el"><small>6</small>C</div><div class="el"><small>8</small>O</div><div class="el hot" style="font-size:16px">H₂O</div><div class="el"><small>→</small>F</div><div class="el" style="font-size:16px">1 N</div><div class="el" style="font-size:15px">m·a</div></div>
+</div></header>
+<main id="app"><p>Ładowanie…</p></main>
+<script>
+{
+/* ======================= TREŚCI =======================
+   Nowy temat: dopisz obiekt do TOPICS i jego id do SUBJECTS[].topics.
+   Id pytań/fiszek muszą być stałe – na nich opiera się zapisany postęp. */
+const SUBJECTS=[
+ {id:'bio',name:'Biologia',topics:['bio-2-1','bio-2-2']},
+ {id:'fiz',name:'Fizyka',topics:['fiz-5','fiz-6']}
+];
+const MOL=`<svg class="mol" viewBox="0 0 300 170" role="img" aria-label="Cząsteczka wody: tlen z ładunkiem cząstkowym ujemnym, dwa wodory z dodatnim, wiązanie wodorowe z sąsiednią cząsteczką">
+<line x1="95" y1="75" x2="55" y2="122" stroke="#8aa" stroke-width="8"/><line x1="95" y1="75" x2="138" y2="122" stroke="#8aa" stroke-width="8"/>
+<circle cx="95" cy="72" r="36" fill="#2b7fd0"/><text x="95" y="81" text-anchor="middle" font-family="Lexend" font-size="26" fill="#fff">O</text>
+<circle cx="52" cy="126" r="19" fill="#e0533a"/><text x="52" y="133" text-anchor="middle" font-family="Lexend" font-size="18" fill="#fff">H</text>
+<circle cx="140" cy="126" r="19" fill="#e0533a"/><text x="140" y="133" text-anchor="middle" font-family="Lexend" font-size="18" fill="#fff">H</text>
+<text x="95" y="24" text-anchor="middle" font-size="16" fill="currentColor">δ− biegun ujemny</text>
+<text x="96" y="164" text-anchor="middle" font-size="15" fill="currentColor">δ+ biegun dodatni</text>
+<line x1="158" y1="122" x2="214" y2="96" stroke="currentColor" stroke-width="2.5" stroke-dasharray="4 5"/>
+<circle cx="236" cy="86" r="26" fill="#2b7fd0" opacity=".8"/><text x="236" y="93" text-anchor="middle" font-family="Lexend" font-size="19" fill="#fff">O</text>
+<circle cx="268" cy="62" r="13" fill="#e0533a" opacity=".8"/><circle cx="262" cy="118" r="13" fill="#e0533a" opacity=".8"/>
+<text x="196" y="140" text-anchor="middle" font-size="13" fill="currentColor">wiązanie wodorowe</text></svg>`;
+const hbars=(rows,cls)=>rows.map(r=>`<div class="hb"><span>${r[0]}</span><div class="bar"><i class="${cls||''}" style="width:${r[1]}%"></i></div><b>${r[1]}%</b></div>`).join('');
+const EL=[
+['O','Tlen','biogenny','składnik wszystkich związków organicznych; niezbędny do oddychania tlenowego; z wodorem buduje wodę','—'],
+['C','Węgiel','biogenny','składnik wszystkich związków organicznych (szkielety węglowe); związki węgla, np. glukoza, są źródłem energii','—'],
+['H','Wodór','biogenny','składnik związków organicznych; z tlenem buduje wodę; równowaga kwasowo-zasadowa krwi i limfy','—'],
+['N','Azot','biogenny','składnik białek i kwasów nukleinowych; wchodzi w skład mocznika wydalanego przez nerki','—'],
+['P','Fosfor','biogenny','składnik kwasów nukleinowych i ATP (przenośnik energii); fosforan wapnia buduje kości i zęby','—'],
+['S','Siarka','biogenny','składnik białek (niektórych aminokwasów); wytrzymałość skóry i jej wytworów, np. paznokci','—'],
+['Ca','Wapń','makro','buduje kości; praca układu nerwowego i mięśni; krzepnięcie krwi','łamliwe kości, zaburzenia krzepnięcia krwi, pracy mięśni i nerwów'],
+['Mg','Magnez','makro','praca serca i mięśni; reguluje działanie enzymów; przewodzenie impulsów nerwowych','skurcze mięśni, zaburzenia pracy serca i układu nerwowego'],
+['Cl','Chlor','makro','utrzymanie odpowiedniej ilości wody; produkcja HCl w żołądku','zaburzenia gospodarki wodnej, słabsze trawienie w żołądku'],
+['Na, K','Sód i potas','makro','przewodzenie impulsów nerwowych; regulacja ciśnienia krwi i ilości wody','zaburzenia przewodzenia impulsów, ciśnienia krwi'],
+['Fe','Żelazo','mikro','w hemoglobinie – transport tlenu we krwi; aktywuje komórki odpornościowe w czasie infekcji','gorszy transport tlenu: zmęczenie, bladość (niedokrwistość); słabsza odporność'],
+['Cu','Miedź','mikro','w enzymach: produkcja energii, barwnik skóry (melanina), białka skóry (kolagen, elastyna)','zaburzenia pigmentacji i elastyczności skóry'],
+['I','Jod','mikro','składnik hormonów tarczycy; pomaga niszczyć komórki mogące prowadzić do nowotworów','zaburzenia pracy tarczycy'],
+['F','Fluor','mikro','przeciwpróchniczy i przeciwbakteryjny; prawidłowe formowanie szkliwa','słabsze szkliwo, próchnica'],
+['Co','Kobalt','mikro','składnik witaminy B₁₂ (układ krwionośny i nerwowy); hamowanie rozwoju nowotworów','zaburzenia krwi i układu nerwowego (brak B₁₂)']];
+const elTable=`<table class="stack"><thead><tr><th>Pierwiastek</th><th>Grupa</th><th>Funkcja (podręcznik)</th><th>Gdy brakuje (wniosek)</th></tr></thead><tbody>${EL.map(e=>`<tr><td><b>${e[0]}</b> ${e[1]}</td><td>${e[2]}</td><td>${e[3]}</td><td>${e[4]}</td></tr>`).join('')}</tbody></table>`;
+const PROPS=[
+['Dobry rozpuszczalnik','rozpuszcza wiele substancji','środowisko reakcji (enzymy działają tylko w wodzie), transport substancji, np. odżywczych','cukier w herbacie; krew'],
+['Gęstość zależy od temperatury','największa w 4°C; lód jest lżejszy','woda 4°C opada na dno, lód na górze zatrzymuje ciepło → organizmy przeżywają zimę pod lodem','foka i ryby pod lodem'],
+['Duże napięcie powierzchniowe','na styku z powietrzem tworzy elastyczną błonę (skutek kohezji)','małe owady mogą utrzymywać się na powierzchni','nartnik'],
+['Wysokie ciepło parowania','do odparowania potrzeba dużo energii','parujący pot zabiera ciepło → termoregulacja; u roślin parowanie z liści (transpiracja)','biegacz, liście w upał'],
+['Duże ciepło właściwe','trudno ją ogrzać i trudno ochłodzić','ochrona przed nagłymi zmianami temperatury, stała temperatura ciała i środowiska wodnego','ryby rafy koralowej'],
+['Kohezja i adhezja','kohezja – cząsteczki wody przyciągają się nawzajem; adhezja – woda przylega do innych powierzchni','nieprzerwany słup wody w naczyniach roślin, transport wody z korzeni do liści','kropla na liściu, woda w łodydze'],
+['Bezbarwna i bezwonna, przezroczysta','przepuszcza światło','światło dociera w głąb wody → glony i rośliny wodne mogą prowadzić fotosyntezę','rośliny wodne'],
+['Przyjmuje kształt naczynia','jest cieczą','wypełnia komórki i naczynia, wypełnia przestrzenie w organizmie','płyny ustrojowe']];
+const VEC=`<svg class="mol" viewBox="0 0 320 120" role="img" aria-label="Wektor siły: punkt przyłożenia, kierunek, zwrot i wartość"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#d9482d"/></marker></defs>
+<rect x="20" y="42" width="70" height="46" rx="4" fill="#c8a678"/>
+<line x1="5" y1="65" x2="315" y2="65" stroke="currentColor" stroke-dasharray="2 5" opacity=".6"/>
+<line x1="55" y1="65" x2="226" y2="65" stroke="#d9482d" stroke-width="4" marker-end="url(#ah)"/><circle cx="55" cy="65" r="4" fill="currentColor"/>
+<text x="55" y="30" text-anchor="middle" font-size="13" fill="currentColor">punkt przyłożenia</text><text x="232" y="30" text-anchor="middle" font-size="13" fill="currentColor">zwrot</text><line x1="232" y1="35" x2="232" y2="56" stroke="currentColor" opacity=".5"/>
+<text x="280" y="55" text-anchor="middle" font-size="13" fill="currentColor">kierunek</text><text x="140" y="56" font-size="16" font-style="italic" fill="currentColor">F</text>
+<line x1="55" y1="96" x2="232" y2="96" stroke="currentColor" opacity=".5"/><text x="143" y="114" text-anchor="middle" font-size="13" fill="currentColor">wartość (długość)</text></svg>`;
+const CASES=`<svg class="mol" style="max-width:380px" viewBox="0 0 340 250" role="img" aria-label="Składanie sił: zgodnych, przeciwnych i prostopadłych"><defs>${[['m1','#d9482d'],['m2','#0b8f85'],['m3','#2b6fd0']].map(m=>`<marker id="${m[0]}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="${m[1]}"/></marker>`).join('')}</defs>
+<g stroke-width="3.5"><line x1="30" y1="28" x2="128" y2="28" stroke="#d9482d" marker-end="url(#m1)"/><line x1="130" y1="28" x2="188" y2="28" stroke="#0b8f85" marker-end="url(#m2)"/><line x1="30" y1="44" x2="188" y2="44" stroke="#2b6fd0" marker-end="url(#m3)"/>
+<line x1="30" y1="100" x2="188" y2="100" stroke="#d9482d" marker-end="url(#m1)"/><line x1="190" y1="112" x2="132" y2="112" stroke="#0b8f85" marker-end="url(#m2)"/><line x1="30" y1="126" x2="128" y2="126" stroke="#2b6fd0" marker-end="url(#m3)"/>
+<line x1="30" y1="170" x2="148" y2="170" stroke="#d9482d" marker-end="url(#m1)"/><line x1="150" y1="170" x2="150" y2="233" stroke="#0b8f85" marker-end="url(#m2)"/><line x1="30" y1="172" x2="146" y2="234" stroke="#2b6fd0" marker-end="url(#m3)"/></g>
+<g font-size="13" fill="currentColor"><text x="4" y="40">a)</text><text x="4" y="117">b)</text><text x="4" y="200">c)</text>
+<text x="208" y="32">zgodne</text><text x="208" y="50">F<tspan font-size="10" dy="3">w</tspan><tspan dy="-3"> = F₁ + F₂</tspan></text>
+<text x="208" y="106">przeciwne</text><text x="208" y="124">F<tspan font-size="10" dy="3">w</tspan><tspan dy="-3"> = F₁ − F₂</tspan></text>
+<text x="208" y="190">prostopadłe</text><text x="208" y="208">F<tspan font-size="10" dy="3">w</tspan><tspan dy="-3">² = F₁² + F₂²</tspan></text></g>
+<g font-size="11" fill="currentColor" opacity=".8"><text x="34" y="20">F₁</text><text x="150" y="20">F₂</text><text x="60" y="186" transform="rotate(28 60 186)">F<tspan font-size="9" dy="2">w</tspan></text></g></svg>`;
+const propTable=`<table class="stack"><thead><tr><th>Właściwość</th><th>Co to znaczy</th><th>Znaczenie dla organizmów</th><th>Przykład</th></tr></thead><tbody>${PROPS.map(p=>`<tr><td><b>${p[0]}</b></td><td>${p[1]}</td><td>${p[2]}</td><td>${p[3]}</td></tr>`).join('')}</tbody></table>`;
+
+const TOPICS={
+'bio-2-1':{subject:'bio',code:'2.1',title:'Skład chemiczny organizmów',pages:'str. 30–34',
+learn:[
+{h:'Od atomu do organizmu',book:'str. 30',body:`<p>Organizm ma budowę hierarchiczną – każdy poziom powstaje z poziomu niższego:</p><div class="chain"><span>atom pierwiastka</span><em>→</em><span>związek chemiczny</span><em>→</em><span>komórka</span><em>→</em><span>tkanka</span><em>→</em><span>narząd</span><em>→</em><span>układ narządów</span><em>→</em><span>organizm</span></div><p>Przykład: neuron (komórka) → tkanka nerwowa → mózg (narząd) → układ nerwowy → człowiek.</p>`,why:'Wszystko w organizmie da się „rozłożyć” aż do atomów. Dlatego mówimy, że pierwiastki są <b>podstawowymi składnikami chemicznymi</b> organizmu.'},
+{h:'W jakiej postaci są pierwiastki?',book:'str. 30',body:`<p>Pierwiastki łączą się w <b>związki chemiczne</b> albo występują jako <b>jony</b>. Jony tworzą m.in. pierwiastki z soli rozpuszczalnych w wodzie – np. chlorek sodu (NaCl) rozpuszczony w płynach ustrojowych to jony sodu i chloru.</p>`},
+{h:'Makro- i mikroelementy – kryterium podziału',book:'str. 30–31',body:`<p>Dzielimy je według <b>ilości w suchej masie organizmu</b> (sucha masa = masa po odparowaniu wody).</p><p><b>Makroelementy</b> – 0,01% suchej masy lub więcej. <b>Mikroelementy</b> – mniej niż 0,01%.</p>`,why:'Dlaczego sucha masa? Ilość wody w ciele się zmienia (wiek, zdrowie, środowisko), więc porównuje się to, co zostaje po odparowaniu wody.',trap:'Podział mówi o <b>ilości</b>, nie o <b>ważności</b>. Mikroelementy są tak samo niezbędne – np. bez jodu tarczyca nie wytworzy swoich hormonów.'},
+{h:'Pierwiastki biogenne: C, H, O, N, P, S',book:'str. 31',body:`<p>U człowieka jest 11 makroelementów. Sześć z nich to <b>pierwiastki biogenne</b> – główne składniki związków organicznych <b>wszystkich</b> organizmów: węgiel, wodór, tlen, azot, fosfor, siarka (ok. 97% masy ciała).</p><p>Pozostałe makroelementy: wapń, magnez, potas, sód, chlor. Mikroelementy to m.in. żelazo, miedź, jod, fluor, kobalt.</p>${hbars([['tlen',65],['węgiel',18],['wodór',10],['azot',3],['fosfor',1]])}`,why:'Skrót do zapamiętania: <b>CHONPS</b>.'},
+{h:'Dlaczego węgiel jest wyjątkowy',book:'str. 31',body:`<p>Atomy węgla tworzą między sobą <b>stabilne wiązania</b>, dzięki czemu powstają <b>szkielety węglowe</b> – łańcuchy lub pierścienie. To podstawa budowy wszystkich związków organicznych. Węgiel łączy się też trwale z wodorem, tlenem i azotem.</p><p>Azot jest głównie w białkach i kwasach nukleinowych, siarka – w niektórych aminokwasach (czyli w białkach), fosfor – m.in. w kwasach nukleinowych.</p>`},
+{h:'Dlaczego tlenu jest najwięcej?',body:`<p>Tlen to ok. 65% masy ciała, a woda – też ok. 65%. To nie przypadek: większość masy cząsteczki wody przypada na tlen, a tlen jest też w każdym związku organicznym.</p>`,why:'<b>Wniosek z dwóch wykresów:</b> duży udział tlenu wynika głównie z dużej ilości wody, a nie z tego, że wdychamy tlen.'},
+{h:'Funkcje pierwiastków i skutki niedoboru',book:'str. 32–33',body:elTable,why:'Skutek niedoboru zawsze wynika z funkcji: <b>„X jest potrzebny do… więc gdy go brakuje…”</b>. Tak buduj odpowiedź na kartkówce.'},
+{h:'Związki organiczne i nieorganiczne',book:'str. 34',body:`<p><b>Nieorganiczne:</b> woda, sole mineralne. <b>Organiczne:</b> białka, lipidy, węglowodany, kwasy nukleinowe.</p>${hbars([['woda',65],['białka',18],['lipidy',10],['sole mineralne',4],['kw. nukleinowe i inne',2],['węglowodany',1]])}`,trap:'Najwięcej jest wody, ale to związek <b>nieorganiczny</b>. Wśród organicznych najwięcej jest <b>białek</b>.'},
+{h:'Magnez – „cudowny” pierwiastek?',book:'str. 34',body:`<p>Reklamy przedstawiają suplementy magnezu jako lek na stres, pamięć, mięśnie i serce. Niedobór magnezu rzeczywiście może zaburzać pracę układu nerwowego, krwionośnego i mięśniowego, ale <b>nie ma cudownych leków na wszystko</b>. Odpowiednią ilość zapewnia dieta (pestki dyni, otręby pszenne, banany, kakao), a o suplemencie powinien zdecydować lekarz.</p>`}
+],
+cards:[
+['c1','Makroelementy','Pierwiastki występujące w dużych ilościach – 0,01% suchej masy lub więcej. U człowieka 11: C, H, O, N, P, S, Ca, Mg, K, Na, Cl.'],
+['c2','Mikroelementy','Pierwiastki występujące w małych ilościach – mniej niż 0,01% suchej masy, np. Fe, Cu, I, F, Co. Regulują wiele procesów życiowych.'],
+['c3','Sucha masa organizmu','Masa organizmu po odparowaniu z niego wody.'],
+['c4','Pierwiastki biogenne','C, H, O, N, P, S – główne składniki związków organicznych wszystkich organizmów.'],
+['c5','Szkielet węglowy','Połączone stabilnymi wiązaniami atomy węgla (łańcuch lub pierścień) – podstawa budowy związków organicznych.'],
+['c6','Związki nieorganiczne w organizmie','Woda i sole mineralne.'],
+['c7','Związki organiczne w organizmie','Białka, lipidy, węglowodany, kwasy nukleinowe.'],
+['c8','Hierarchiczna budowa organizmu','atom → związek chemiczny → komórka → tkanka → narząd → układ narządów → organizm'],
+['c9','Postać pierwiastków w organizmie','W związkach chemicznych lub jako jony (np. z soli rozpuszczalnych w wodzie, jak NaCl).'],
+['c10','Azot (N)','Składnik białek i kwasów nukleinowych; mocznik wydalany przez nerki.'],
+['c11','Fosfor (P)','Kwasy nukleinowe i ATP (przenośnik energii); fosforan wapnia buduje kości i zęby.'],
+['c12','Siarka (S)','Składnik białek (niektórych aminokwasów); wytrzymałość skóry i paznokci.'],
+['c13','Wodór (H)','Związki organiczne; z tlenem buduje wodę; równowaga kwasowo-zasadowa krwi i limfy.'],
+['c14','Wapń (Ca)','Buduje kości; praca układu nerwowego i mięśni; krzepnięcie krwi.'],
+['c15','Magnez (Mg)','Praca serca i mięśni; reguluje działanie enzymów; przewodzenie impulsów nerwowych.'],
+['c16','Sód (Na) i potas (K)','Przewodzenie impulsów nerwowych; regulacja ciśnienia krwi i ilości wody.'],
+['c17','Chlor (Cl)','Utrzymanie odpowiedniej ilości wody; produkcja HCl w żołądku.'],
+['c18','Żelazo (Fe)','Hemoglobina – transport tlenu we krwi; aktywuje komórki odpornościowe.'],
+['c19','Miedź (Cu)','Enzymy: produkcja energii, melanina (barwnik skóry), kolagen i elastyna.'],
+['c20','Jod (I)','Składnik hormonów tarczycy.'],
+['c21','Fluor (F)','Przeciwpróchniczy i przeciwbakteryjny; formowanie szkliwa.'],
+['c22','Kobalt (Co)','Składnik witaminy B₁₂ (układ krwionośny i nerwowy).']],
+quiz:[
+['q1','Kolega mówi: „Mikroelementy są mniej ważne od makroelementów, bo jest ich w organizmie mniej”. Jak ocenisz to zdanie?',['Błędne – podział dotyczy ilości pierwiastka, a nie jego ważności; np. bez jodu tarczyca nie wytworzy hormonów','Poprawne – im mniej pierwiastka, tym mniejsze ma znaczenie','Poprawne, ale tylko w przypadku człowieka','Błędne – mikroelementów jest w organizmie więcej niż makroelementów'],'Kryterium podziału to zawartość w suchej masie (próg 0,01%). O ważności nie mówi nic – brak mikroelementu powoduje poważne zaburzenia.'],
+['q2','Według jakiego kryterium dzielimy pierwiastki na makro- i mikroelementy?',['Ich zawartości w suchej masie organizmu (próg 0,01%)','Funkcji, jaką pełnią w organizmie','Tego, czy wchodzą w skład związków organicznych','Tego, czy są metalami, czy niemetalami'],'Makroelementy – 0,01% suchej masy lub więcej, mikroelementy – mniej. To polecenie kontrolne nr 5 ze str. 34.'],
+['q3','Dlaczego zawartość pierwiastków podaje się w odniesieniu do suchej masy organizmu?',['Bo ilość wody w organizmie się zmienia (wiek, zdrowie, środowisko), a sucha masa pozwala rzetelnie porównywać','Bo woda nie zawiera żadnych pierwiastków','Bo pierwiastki odparowują razem z wodą','Bo organizmy żywe nie zawierają wody'],'Woda zawiera pierwiastki (H i O), ale jej ilość jest zmienna – temat 2.2 pokazuje, że zależy np. od wieku. To wniosek łączący oba tematy.'],
+['q4','Pierwiastek X stanowi 0,003% suchej masy organizmu. Co można o nim powiedzieć?',['Jest mikroelementem, ale może być niezbędny do życia','Jest makroelementem','Jest pierwiastkiem biogennym','Nie jest potrzebny organizmowi, skoro jest go tak mało'],'0,003% to mniej niż 0,01%, więc mikroelement. Mała ilość nie oznacza, że jest zbędny.'],
+['q5','Który zestaw zawiera wyłącznie pierwiastki biogenne?',['C, H, O, N, P, S','C, H, O, Ca, Fe, S','Na, K, Cl, Mg, Ca','Fe, Cu, I, F, Co'],'Biogenne: CHONPS. Na, K, Cl, Mg, Ca to pozostałe makroelementy, a Fe, Cu, I, F, Co – mikroelementy.'],
+['q6','Dlaczego to właśnie węgiel jest podstawą budowy związków organicznych?',['Atomy węgla tworzą między sobą stabilne wiązania, więc powstają szkielety węglowe – łańcuchy i pierścienie','Węgla jest w organizmie najwięcej ze wszystkich pierwiastków','Węgiel jest mikroelementem i reguluje procesy życiowe','Węgiel występuje w organizmie tylko w postaci jonów'],'Stabilne wiązania C–C tworzą szkielet, do którego przyłączają się H, O, N. Najwięcej w ciele jest tlenu (65%), nie węgla (18%).'],
+['q7','Tlen stanowi ok. 65% masy ciała człowieka. Co najlepiej to wyjaśnia?',['Woda to ok. 65% masy ciała, a większość masy cząsteczki wody to tlen; tlen jest też we wszystkich związkach organicznych','Człowiek magazynuje w ciele tlen wdychany z powietrza','Tlen buduje głównie kości','Tlen jest mikroelementem, więc jest go dużo'],'Łączymy dwa wykresy: pierwiastki (O – 65%) i związki (woda – 65%). Tlen z powietrza zużywamy w oddychaniu – nie odkłada się w ciele.'],
+['q8','W badanym związku znaleziono siarkę. Który to najprawdopodobniej związek?',['Białko – siarka wchodzi w skład niektórych aminokwasów budujących białka','Woda','Glukoza','Chlorek sodu'],'Woda (H₂O), glukoza (C, H, O) i NaCl nie zawierają siarki.'],
+['q9','Związek zawiera azot i fosfor oraz przechowuje informację genetyczną. To:',['kwas nukleinowy','węglowodan','lipid','sól mineralna'],'Azot – białka i kwasy nukleinowe; fosfor – m.in. kwasy nukleinowe. Informację genetyczną przechowują kwasy nukleinowe.'],
+['q10','Pacjentka jest blada i szybko się męczy, bo jej krew przenosi za mało tlenu. Niedobór którego pierwiastka najpewniej to powoduje?',['Żelaza – wchodzi w skład hemoglobiny transportującej tlen','Fluoru','Jodu','Siarki'],'Mniej żelaza → mniej hemoglobiny → gorszy transport tlenu.'],
+['q11','Dlaczego do past do zębów dodaje się związki fluoru?',['Fluor działa przeciwpróchniczo i przeciwbakteryjnie oraz odpowiada za formowanie szkliwa','Fluor wybiela zęby, bo jest składnikiem melaniny','Fluor jest pierwiastkiem biogennym budującym białka zębów','Fluor reguluje pracę tarczycy'],'Fluor to mikroelement. Melanina wiąże się z miedzią, tarczyca z jodem.'],
+['q12','Sportowiec po dużym wysiłku ma skurcze mięśni i nierówną pracę serca. Którego pierwiastka może mu brakować?',['Magnezu – jest niezbędny do pracy serca i mięśni','Jodu','Fluoru','Kobaltu'],'Magnez: praca serca i mięśni, enzymy, impulsy nerwowe. (Skurcze to też objaw odwodnienia – temat 2.2.)'],
+['q13','Dlaczego do soli kuchennej dodaje się jod?',['Jod jest składnikiem hormonów tarczycy, a jego niedobór zaburza jej pracę','Jod poprawia smak soli','Jod jest makroelementem budującym kości','Jod jest potrzebny do produkcji kwasu solnego w żołądku'],'Sól jodowana chroni przed niedoborem jodu. Kwas solny (HCl) wymaga chloru.'],
+['q14','Drobne skaleczenia długo krwawią, a kości są łamliwe. Niedobór którego pierwiastka pasuje do OBU objawów?',['Wapnia','Fluoru','Jodu','Miedzi'],'Wapń buduje kości i bierze udział w krzepnięciu krwi.'],
+['q15','Kobalt jest potrzebny organizmowi, ponieważ:',['wchodzi w skład witaminy B₁₂, ważnej dla układu krwionośnego i nerwowego','buduje szkliwo zębów','jest głównym składnikiem hemoglobiny','tworzy szkielety węglowe'],'Hemoglobina zawiera żelazo, szkliwo wiąże się z fluorem.'],
+['q16','Który pierwiastek organizm wydala z moczem w moczniku i w jakich związkach występował wcześniej w ciele?',['Azot – był składnikiem białek (i kwasów nukleinowych)','Fosfor – był składnikiem kości','Siarka – była składnikiem wody','Chlor – był składnikiem glukozy'],'Azot wchodzi w skład białek i kwasów nukleinowych oraz mocznika wydalanego przez nerki.'],
+['q17','Która kolejność poprawnie opisuje hierarchiczną budowę organizmu?',['atom → związek chemiczny → komórka → tkanka → narząd → układ narządów → organizm','komórka → atom → tkanka → narząd → organizm','związek chemiczny → atom → komórka → narząd → tkanka → organizm','tkanka → komórka → narząd → układ narządów → organizm'],'Każdy poziom powstaje z poprzedniego.'],
+['q18','Mózg na schemacie budowy organizmu to przykład:',['narządu','tkanki','komórki','układu narządów'],'Neuron – komórka, tkanka nerwowa – tkanka, mózg – narząd, układ nerwowy – układ narządów.'],
+['q19','Który zestaw zawiera wyłącznie związki organiczne?',['białka, lipidy, węglowodany, kwasy nukleinowe','woda, białka, lipidy','sole mineralne, węglowodany, woda','woda i sole mineralne'],'Woda i sole mineralne to związki nieorganiczne.'],
+['q20','Sól kuchenna (NaCl) rozpuszczona w płynach ustrojowych występuje jako:',['jony sodu i chloru','cząsteczki białka','szkielety węglowe','pierwiastki biogenne'],'Pierwiastki z soli rozpuszczalnych w wodzie występują w postaci jonów.'],
+['q21','Na podstawie wykresu związków w ciele człowieka: którego związku ORGANICZNEGO jest najwięcej?',['Białek (ok. 18%)','Wody (ok. 65%)','Węglowodanów (ok. 1%)','Soli mineralnych (ok. 4%)'],'Pułapka: woda jest najliczniejsza, ale to związek nieorganiczny.'],
+['q22','Kolega codziennie łyka suplement magnezu „na wszystko”. Co jest zgodne z tekstem z podręcznika?',['Niedobór magnezu może szkodzić, ale to nie lek na wszystko; zwykle wystarcza dieta, a o suplemencie decyduje lekarz','Magnez leczy stres, problemy z pamięcią i choroby serca, więc warto go brać zawsze','Magnezu nie ma w żywności, dlatego trzeba go suplementować','Nadmiar magnezu zawsze poprawia koncentrację'],'Tekst „Magnez – cudowny pierwiastek” uczy krytycznego podejścia do reklam.'],
+['q23','Dlaczego mówi się, że związki węgla, np. glukoza, są „paliwem” dla komórek?',['Są źródłem energii niezbędnej komórkom','Budują kości i zęby','Transportują tlen we krwi','Odpowiadają za napięcie powierzchniowe'],'Funkcja węgla ze str. 32: związki węgla (np. glukoza) są źródłem energii.'],
+['q24','Dieta z dużą ilością soli kuchennej jest niekorzystna, bo sód wpływa m.in. na:',['ciśnienie krwi i ilość wody w organizmie','barwnik skóry','szkliwo zębów','hormony tarczycy'],'Sód i potas regulują ciśnienie krwi i ilość wody oraz przewodzą impulsy nerwowe.'],
+['q25','Która para pierwiastków buduje kości i zęby (fosforan wapnia)?',['Fosfor i wapń','Fluor i jod','Siarka i azot','Sód i chlor'],'Fosforan wapnia = fosfor + wapń (+ tlen).'],
+['q26','Do wytwarzania kwasu solnego (HCl) w żołądku potrzebny jest:',['chlor','fluor','kobalt','siarka'],'Chlor: gospodarka wodna i produkcja HCl.'],
+['q27','Niedobór miedzi może się przejawiać m.in.:',['zaburzeniami tworzenia barwnika skóry i białek skóry (kolagenu, elastyny)','próchnicą zębów','zaburzeniami pracy tarczycy','nadmiarem hemoglobiny'],'Miedź wchodzi w skład enzymów odpowiedzialnych m.in. za melaninę, kolagen i elastynę.']],
+open:[
+['o1','Odwołując się do hierarchicznej budowy organizmów, uzasadnij stwierdzenie: „Pierwiastki są podstawowymi składnikami chemicznymi organizmu”.','Organizm zbudowany jest z układów narządów, te z narządów, narządy z tkanek, tkanki z komórek, a komórki ze związków chemicznych (np. białek). Związki chemiczne powstają z połączenia atomów pierwiastków. Każdy poziom budowy składa się więc ostatecznie z pierwiastków – to one są najniższym, podstawowym poziomem.',['Wymieniam poziomy w kolejności: atom → związek → komórka → tkanka → narząd → układ → organizm','Piszę, że każdy wyższy poziom jest zbudowany z niższego','Wniosek: wszystko ostatecznie składa się z atomów pierwiastków'],'Polecenie kontrolne 1, str. 34'],
+['o2','Wyjaśnij, czym są pierwiastki biogenne. Podaj ich nazwy.','Pierwiastki biogenne to makroelementy, które są głównymi składnikami związków organicznych budujących wszystkie organizmy. Są to: węgiel (C), wodór (H), tlen (O), azot (N), fosfor (P) i siarka (S).',['Należą do makroelementów','Są głównymi składnikami związków organicznych wszystkich organizmów','Wszystkie 6 nazw: C, H, O, N, P, S'],'Polecenie kontrolne 2, str. 34'],
+['o3','Podaj po jednym przykładzie skutków niedoboru wapnia, magnezu, żelaza i jodu u człowieka.','Wapń – kruche, łamliwe kości (także słabsze krzepnięcie krwi), bo wapń buduje kości. Magnez – skurcze mięśni, zaburzenia pracy serca, bo jest niezbędny do ich pracy. Żelazo – mniej hemoglobiny, więc gorszy transport tlenu: zmęczenie, bladość. Jod – zaburzenia pracy tarczycy, bo jod jest składnikiem jej hormonów.',['Wapń – kości lub krzepnięcie krwi','Magnez – mięśnie, serce lub układ nerwowy','Żelazo – transport tlenu (hemoglobina)','Jod – tarczyca (hormony)','Każdy skutek wiążę z funkcją pierwiastka („bo…”)'],'Polecenie kontrolne 3, str. 34'],
+['o4','Na podstawie różnych źródeł wymień po trzy produkty spożywcze zawierające wapń, żelazo i jod. Wskaż źródła.','Wapń: mleko, ser żółty, jogurt. Żelazo: czerwone mięso, wątróbka, nasiona roślin strączkowych (fasola, soczewica). Jod: ryby morskie, owoce morza, sól jodowana. Źródła: np. podręcznik, etykiety produktów, strony o zdrowym żywieniu – wpisz te, z których naprawdę korzystasz.',['3 produkty z wapniem','3 produkty z żelazem','3 produkty z jodem','Podaję źródła informacji'],'Polecenie kontrolne 4, str. 34'],
+['o5','Podaj kryterium, według którego dzielimy pierwiastki na makro- i mikroelementy. Wymień po jednej funkcji dwóch makro- i dwóch mikroelementów.','Kryterium: zawartość pierwiastka w suchej masie organizmu – makroelementy stanowią 0,01% lub więcej, mikroelementy mniej niż 0,01%. Np. wapń buduje kości; magnez reguluje działanie enzymów; żelazo wchodzi w skład hemoglobiny transportującej tlen; fluor odpowiada za formowanie szkliwa.',['Kryterium: ilość w SUCHEJ masie, próg 0,01%','2 makroelementy z poprawnymi funkcjami','2 mikroelementy z poprawnymi funkcjami'],'Polecenie kontrolne 5, str. 34'],
+['o6','Wyjaśnij, dlaczego węgiel uważa się za najważniejszy pierwiastek budujący związki organiczne.','Atomy węgla tworzą między sobą stabilne wiązania, dzięki czemu powstają szkielety węglowe w formie łańcuchów lub pierścieni – podstawa wszystkich związków organicznych. Węgiel łączy się też trwale z wodorem, tlenem i azotem, więc może tworzyć bardzo wiele różnych związków (białka, lipidy, węglowodany, kwasy nukleinowe).',['Stabilne wiązania między atomami węgla','Szkielety węglowe – łańcuchy lub pierścienie','Łączy się też z H, O, N → wiele różnych związków']],
+['o7','Zinterpretuj dane: tlen stanowi ok. 65% masy ciała człowieka i woda również ok. 65%. Jaki wniosek można sformułować?','Duża zawartość tlenu wynika przede wszystkim z dużej zawartości wody, bo większość masy cząsteczki wody przypada na tlen. Dodatkowo tlen jest składnikiem wszystkich związków organicznych. Woda jest więc głównym składnikiem organizmu, a tlen – głównym pierwiastkiem.',['Łączę dane o pierwiastkach z danymi o związkach','Tlen to większość masy wody','Tlen jest też w związkach organicznych']],
+['o8','Porównaj związki organiczne i nieorganiczne występujące w organizmach. Podaj po dwa przykłady.','Związki organiczne mają szkielet węglowy i są zbudowane głównie z pierwiastków biogennych – np. białka, lipidy, węglowodany, kwasy nukleinowe. Związki nieorganiczne to m.in. woda i sole mineralne. Najwięcej w ciele człowieka jest wody (ok. 65%), a wśród związków organicznych – białek (ok. 18%).',['Organiczne: szkielet węglowy / pierwiastki biogenne','2 przykłady organicznych','2 przykłady nieorganicznych']],
+['o9','Wyjaśnij, dlaczego magnez nie jest „cudownym lekiem” i jak zapewnić sobie jego właściwą ilość.','Niedobór magnezu może powodować problemy z układem nerwowym, krwionośnym i mięśniowym, bo magnez jest potrzebny do pracy serca, mięśni i przewodzenia impulsów. Nie leczy jednak wszystkiego, jak sugerują reklamy. Odpowiednią ilość zapewnia dieta: pestki dyni, otręby pszenne, banany, kakao. O suplemencie powinien zdecydować lekarz.',['Funkcje magnezu / skutki niedoboru','Suplement to nie lek na wszystko','Dieta – przykładowe produkty','Decyzja o suplemencie – lekarz']]]
+},
+'bio-2-2':{subject:'bio',code:'2.2',title:'Znaczenie wody dla organizmów',pages:'str. 35–38 + notatki z lekcji',
+learn:[
+{h:'Gdzie jest woda i po co',book:'str. 35',body:`<p>Woda jest <b>wewnątrz komórek</b> – stanowi środowisko, w którym przebiegają procesy metaboliczne. Jest składnikiem <b>płynów ustrojowych</b> (płyn międzykomórkowy, krew). Jest też <b>środowiskiem życia</b> wielu organizmów i ma ogromną rolę w równowadze ekologicznej. Należy do związków <b>nieorganicznych</b>.</p><p><b>Funkcje wody (notatki):</b> dobry rozpuszczalnik · termoregulacja · transport substancji · niezbędna do wielu procesów metabolicznych · pomaga w rozmnażaniu organizmów (np. plemniki mchów i paproci płyną w wodzie, ryby i płazy zapładniają jaja w wodzie) · środowisko życia.</p>`},
+{h:'Budowa polarna (dipolowa)',book:'str. 35',body:`<p>Cząsteczka wody (H₂O) ma <b>budowę polarną</b>, czyli jest <b>dipolem</b>: przy atomie tlenu jest cząstkowy ładunek <b>ujemny</b> (biegun ujemny), a przy atomach wodoru – <b>dodatni</b> (biegun dodatni).</p>${MOL}`,why:'Przeciwne ładunki się przyciągają: wodór jednej cząsteczki przyciąga tlen sąsiedniej. Tak powstają <b>wiązania wodorowe</b>, które łączą cząsteczki w większe zespoły. Z nich wynikają niezwykłe właściwości wody.'},
+{h:'Kohezja i adhezja',body:`<p><b>Kohezja</b> – wzajemne przyciąganie się cząsteczek wody (dzięki wiązaniom wodorowym). To ona odpowiada za napięcie powierzchniowe i za to, że krople są kuliste.</p><p><b>Adhezja</b> – przyleganie cząsteczek wody do innych powierzchni (np. ścianek naczyń w łodydze, szkła).</p>`,why:'Razem pozwalają wodzie tworzyć nieprzerwany słup w cienkich naczyniach roślin i wędrować od korzeni do liści, skąd paruje (<b>transpiracja</b>).'},
+{h:'Właściwość → znaczenie',book:'str. 36–37',body:propTable,why:'Schemat odpowiedzi: <b>właściwość → co to znaczy → skutek dla organizmu → przykład</b>.'},
+{h:'Turgor',body:`<p><b>Turgor = jędrność</b> komórek i tkanek, wynikająca z wypełnienia ich wodą. U roślin to dzięki niemu liście i łodygi niezdrewniałe są sztywne.</p>`,why:'Gdy roślina traci wodę, turgor spada i roślina <b>więdnie</b>. Po podlaniu komórki znów się wypełniają i roślina się prostuje.'},
+{h:'Ile wody mamy w ciele',book:'str. 35',body:`<p>Zawartość wody zależy od <b>środowiska życia</b>, <b>stanu zdrowia</b> i <b>etapu rozwoju</b>. Różne części jednego organizmu też różnią się ilością wody.</p><h3 style="margin-top:10px">Wiek</h3>${hbars([['płód',90],['niemowlę',75],['dorosły',60],['osoba starsza',50]])}<h3 style="margin-top:10px">Części ciała</h3>${hbars([['szkliwo',3],['kości',25],['wątroba',68],['skóra',72],['mózg',75],['oko',99]],'c')}`,why:'<b>Wnioski z danych:</b> z wiekiem wody ubywa; twarde struktury podporowe i ochronne (szkliwo, kości) mają jej mało, a miękkie narządy i oko – dużo.'},
+{h:'Życie bez wody i odwodnienie',book:'str. 38',body:`<p>Bez jedzenia człowiek przeżyje ok. 3 tygodnie, bez wody – zaledwie ok. <b>4 dni</b>. Woda jest głównym składnikiem ciała, umożliwia transport substancji, utrzymanie homeostazy i procesy życiowe, a tracimy ją bardzo szybko (np. z potem).</p><p><b>Odwodnienie</b> – już przy utracie 1% wody w stosunku do masy ciała; przy ok. 20% organizm przestaje funkcjonować.</p><p><b>Objawy:</b> ból i zawroty głowy, suchość w ustach, mało ciemnego moczu, silne pragnienie, sucha mało elastyczna skóra, skurcze mięśni, zmęczenie i senność.</p><p>Minimum dziennie: ok. 2 l (kobieta), 2,5 l (mężczyzna). Więcej w upał, w chorobie i przy wysiłku.</p>`,trap:'Pot chłodzi tylko wtedy, gdy <b>paruje</b> ze skóry. Wytarty pot nie zabierze ciepła.'},
+{h:'Płyn fizjologiczny',body:`<p>Roztwór soli kuchennej (0,9% NaCl) o stężeniu takim jak płyny ustrojowe. Stosuje się go np. do kroplówek przy odwodnieniu i do przemywania ran, bo nie szkodzi komórkom.</p>`}
+],
+cards:[
+['c1','Budowa polarna (dipol)','Cząsteczka wody ma dwa bieguny: przy tlenie cząstkowy ładunek ujemny, przy wodorach – dodatni.'],
+['c2','Wiązanie wodorowe','Przyciąganie dodatniego bieguna (H) jednej cząsteczki wody i ujemnego (O) drugiej; łączy cząsteczki w zespoły.'],
+['c3','Kohezja','Wzajemne przyciąganie się cząsteczek wody → napięcie powierzchniowe, kuliste krople, ciągły słup wody w roślinie.'],
+['c4','Adhezja','Przyleganie wody do innych powierzchni, np. ścianek naczyń roślin.'],
+['c5','Turgor','Jędrność komórek wypełnionych wodą; spadek turgoru → więdnięcie roślin.'],
+['c6','Woda jako rozpuszczalnik','Środowisko reakcji (enzymy działają tylko w wodzie) i transport substancji.'],
+['c7','Gęstość wody a temperatura','Największa w 4°C → woda 4°C opada na dno, lód pływa i izoluje → organizmy przeżywają zimę pod lodem.'],
+['c8','Napięcie powierzchniowe','Na styku z powietrzem woda tworzy elastyczną błonę → nartniki chodzą po wodzie.'],
+['c9','Wysokie ciepło parowania','Do odparowania trzeba dużo energii → parujący pot chłodzi (termoregulacja).'],
+['c10','Duże ciepło właściwe','Trzeba dużo energii, by zmienić temperaturę wody → ochrona przed nagłymi zmianami temperatury.'],
+['c11','Woda bezbarwna i przezroczysta','Światło dociera w głąb wody → fotosynteza roślin i glonów wodnych.'],
+['c12','Transpiracja','Parowanie wody z liści roślin – chłodzi roślinę i „ciągnie” wodę od korzeni.'],
+['c13','Termoregulacja','Utrzymywanie stałej temperatury ciała, m.in. dzięki parowaniu potu.'],
+['c14','Funkcje wody (notatki)','Rozpuszczalnik, termoregulacja, transport, procesy metaboliczne, rozmnażanie, środowisko życia.'],
+['c15','Od czego zależy zawartość wody','Od środowiska życia, stanu zdrowia, etapu rozwoju; różne narządy mają jej różną ilość.'],
+['c16','Woda a wiek człowieka','Płód ok. 90%, niemowlę 75%, dorosły 60%, osoba starsza 50% – z wiekiem maleje.'],
+['c17','Odwodnienie','Już przy utracie 1% wody w stosunku do masy ciała; ok. 20% – organizm przestaje funkcjonować.'],
+['c18','Objawy odwodnienia','Ból i zawroty głowy, suchość w ustach, mało ciemnego moczu, pragnienie, sucha skóra, skurcze mięśni, zmęczenie.'],
+['c19','Płyn fizjologiczny','Roztwór NaCl (0,9%) o stężeniu jak płyny ustrojowe; kroplówki, przemywanie ran.'],
+['c20','Bez wody / bez jedzenia','Ok. 4 dni / ok. 3 tygodnie.']],
+quiz:[
+['q1','Co sprawia, że cząsteczka wody jest polarna (jest dipolem)?',['Przy atomie tlenu jest cząstkowy ładunek ujemny, a przy atomach wodoru – dodatni','Cząsteczka składa się z trzech atomów tlenu','Woda zawsze występuje w postaci jonów','Cząsteczka wody nie ma żadnych ładunków'],'Dwa bieguny: ujemny (O) i dodatni (H).'],
+['q2','Jak powstaje wiązanie wodorowe między cząsteczkami wody?',['Dodatni biegun (wodór) jednej cząsteczki przyciąga ujemny biegun (tlen) drugiej','Dwa atomy tlenu z różnych cząsteczek łączą się ze sobą','Cząsteczki wody łączą się z węglem','Wodór odrywa się od cząsteczki i ucieka'],'Dzięki budowie polarnej cząsteczki przyciągają się i łączą w większe zespoły.'],
+['q3','Cukier rozpuszcza się w herbacie. Za to zjawisko odpowiada to, że woda:',['jest dobrym rozpuszczalnikiem','ma duże napięcie powierzchniowe','ma największą gęstość w 4°C','ma wysokie ciepło parowania'],'Polecenie kontrolne 3a, str. 38.'],
+['q4','Lód unosi się na powierzchni jeziora. Z jakiej właściwości wody to wynika?',['Gęstość wody zależy od temperatury – lód ma mniejszą gęstość niż ciekła woda','Woda jest dobrym rozpuszczalnikiem','Woda ma duże ciepło właściwe','Woda ma duże napięcie powierzchniowe'],'Polecenie kontrolne 3c. Największą gęstość woda ma w 4°C.'],
+['q5','Zimą przy dnie jeziora woda ma ok. 4°C i nie zamarza. Dlaczego?',['W 4°C woda ma największą gęstość, więc opada na dno, a lód na górze zatrzymuje ciepło','Na dnie są gorące źródła','Woda na dnie ma większe napięcie powierzchniowe','Organizmy wodne ogrzewają dno'],'Dlatego organizmy wodne mogą przetrwać zimę pod lodem.'],
+['q6','Co by się stało, gdyby lód był cięższy od ciekłej wody i opadał na dno?',['Zbiorniki zamarzałyby od dna, a wiele organizmów wodnych nie przetrwałoby zimy','Nic by się nie zmieniło','Woda przestałaby rozpuszczać substancje','Nartniki nie mogłyby chodzić po wodzie latem'],'Przewidywanie skutku: to lekkość lodu chroni życie w zbiornikach.'],
+['q7','Nartnik chodzi po powierzchni stawu. Dzięki czemu?',['Dużemu napięciu powierzchniowemu – na styku z powietrzem woda tworzy elastyczną błonę','Temu, że woda jest dobrym rozpuszczalnikiem','Wysokiemu ciepłu parowania','Temu, że nartnik jest lżejszy od powietrza'],'Napięcie powierzchniowe wynika z kohezji – przyciągania się cząsteczek wody.'],
+['q8','Dlaczego pocenie się chłodzi organizm?',['Woda ma wysokie ciepło parowania – parujący pot zabiera ze skóry dużo energii (ciepła)','Pot jest zimniejszy od krwi','Pot zawiera sól, która chłodzi skórę','Woda ma największą gęstość w 4°C'],'To termoregulacja.'],
+['q9','W upalny dzień ktoś co chwilę dokładnie wyciera pot. Jaki to ma skutek?',['Słabsze chłodzenie – pot schładza tylko wtedy, gdy wyparuje ze skóry, a wytarty nie odparuje','Lepsze chłodzenie, bo skóra jest sucha','Żadnego – pot nie ma związku z temperaturą ciała','Ciało zacznie wytwarzać mniej ciepła'],'Polecenie kontrolne 4, str. 38.'],
+['q10','Czy u roślin działa mechanizm podobny do chłodzenia potem?',['Tak – woda parująca z liści (transpiracja) zabiera ciepło i chłodzi roślinę','Nie – rośliny nie zawierają wody','Tak – rośliny pocą się przez korzenie','Nie – rośliny nie mogą się przegrzać'],'Druga część polecenia 4 ze str. 38.'],
+['q11','Organizm człowieka utrzymuje względnie stałą temperaturę, choć temperatura otoczenia się zmienia. Która właściwość wody najbardziej to umożliwia?',['Duże ciepło właściwe – żeby zmienić temperaturę wody, trzeba dostarczyć lub zabrać dużo energii','Duże napięcie powierzchniowe','Największa gęstość w 4°C','To, że woda jest bezbarwna'],'Polecenie 3b. Pomaga też pocenie (ciepło parowania), ale przed nagłymi zmianami temperatury chroni ciepło właściwe.'],
+['q12','Ryby w oceanie żyją w wodzie o względnie stałej temperaturze, choć powietrze nad nią raz się nagrzewa, raz stygnie. Dlaczego?',['Woda ma duże ciepło właściwe, więc nagrzewa się i stygnie powoli','Woda ma duże napięcie powierzchniowe','Woda jest dobrym rozpuszczalnikiem','Ryby same ogrzewają wodę'],'Przykład z rafą koralową, str. 37.'],
+['q13','Enzymy działają wyłącznie w środowisku wodnym. Co stanie się w komórce, która straci dużo wody?',['Zaburzone zostaną reakcje chemiczne i transport substancji','Reakcje przyspieszą, bo enzymy będą bardziej stężone','Nic – woda nie bierze udziału w procesach w komórce','Komórka wytworzy wodę z tlenu z powietrza'],'Woda jako rozpuszczalnik jest środowiskiem reakcji.'],
+['q14','Dzięki czemu krew może transportować substancje odżywcze?',['Woda – główny składnik krwi – jest dobrym rozpuszczalnikiem i przenosi rozpuszczone substancje','Krew ma duże napięcie powierzchniowe','Woda ma największą gęstość w 4°C','Krew nie zawiera wody'],'Funkcja: transport substancji.'],
+['q15','Kto ma procentowo więcej wody w organizmie: niemowlę czy babcia?',['Niemowlę – zawartość wody maleje z wiekiem (ok. 75% i ok. 50%)','Babcia – z wiekiem gromadzimy więcej wody','Tyle samo – każdy ma 60% wody','Babcia, bo pije więcej herbaty'],'Zawartość wody zależy od etapu rozwoju.'],
+['q16','Dlaczego szkliwo i kości zawierają mało wody, a mózg i oko dużo?',['Twarde struktury podporowe i ochronne są zbudowane głównie z soli mineralnych; miękkie narządy zawierają dużo wody','Bo kości nie są żywe','Bo do mózgu woda dociera szybciej niż do zębów','Bo woda nie może dotrzeć do kości'],'Wniosek z danych: budowa i funkcja struktury wiążą się z ilością wody.'],
+['q17','Od czego zależy zawartość wody w organizmie?',['Od środowiska życia, stanu zdrowia i etapu rozwoju; różne narządy mają jej różną ilość','Wyłącznie od ilości wypitej wody','Tylko od wzrostu','Od niczego – u wszystkich organizmów jest jej tyle samo'],'Polecenie kontrolne 1, str. 38.'],
+['q18','Osoba ważąca 50 kg straciła podczas biegu w upale 1 kg wody. Czy jest odwodniona?',['Tak – straciła 2% masy ciała, a o odwodnieniu mówimy już od 1%','Nie – odwodnienie zaczyna się od utraty 20%','Nie – 1 kg to za mało','Nie da się tego ocenić'],'1 kg : 50 kg = 2%. Przy ok. 20% organizm przestaje funkcjonować.'],
+['q19','Który objaw NIE wskazuje na odwodnienie?',['Obfity, jasny mocz','Suchość w ustach','Ból i zawroty głowy','Skurcze mięśni'],'Przy odwodnieniu moczu jest mało i jest ciemny.'],
+['q20','Dlaczego bez wody człowiek przeżyje tylko kilka dni, a bez jedzenia kilka tygodni?',['Woda jest głównym składnikiem ciała, transportuje substancje i utrzymuje homeostazę, a tracimy ją bardzo szybko','Bo woda dostarcza więcej energii niż jedzenie','Bo jedzenie zawiera więcej wody niż napoje','Bo woda buduje kości'],'Woda nie dostarcza energii – ale bez niej nie działa transport ani reakcje.'],
+['q21','W czasie gorączki lekarz zaleca pić więcej. Dlaczego?',['W chorobie (i w upał, przy wysiłku) organizm traci więcej wody, m.in. z potem','Bo woda niszczy wirusy','Bo woda jest lekiem przeciwbólowym','Bo w chorobie organizm nie potrzebuje jedzenia'],'Większa utrata wody → większe ryzyko odwodnienia.'],
+['q22','Która para „właściwość → znaczenie” jest BŁĘDNA?',['Duże napięcie powierzchniowe → organizmy wodne przeżywają zimę pod lodem','Dobry rozpuszczalnik → środowisko reakcji chemicznych w komórce','Wysokie ciepło parowania → chłodzenie przez pocenie się','Duże ciepło właściwe → ochrona przed nagłymi zmianami temperatury'],'Przetrwanie pod lodem wynika z zależności gęstości od temperatury.'],
+['q23','Kwiat w doniczce bez podlewania zwiądł, a po podlaniu znów się wyprostował. Co to wyjaśnia?',['Turgor – komórki wypełnione wodą są jędrne; gdy wody brakuje, turgor spada i roślina więdnie','Napięcie powierzchniowe wody w doniczce','Duże ciepło właściwe wody','To, że woda jest bezbarwna'],'Turgor = jędrność (notatki z lekcji).'],
+['q24','Woda wędruje w cienkich naczyniach łodygi od korzeni aż do liści. Które właściwości to umożliwiają?',['Kohezja (cząsteczki wody przyciągają się) i adhezja (woda przylega do ścianek naczyń)','Wyłącznie duże ciepło właściwe','To, że woda jest bezwonna','Największa gęstość w 4°C'],'Kohezja tworzy ciągły słup wody, adhezja „przykleja” go do ścianek; parowanie z liści (transpiracja) go zasysa.'],
+['q25','Krople deszczu na liściu mają kształt kulek. Co jest tego przyczyną?',['Kohezja – cząsteczki wody silnie przyciągają się nawzajem','Adhezja – woda przylega do liścia','Wysokie ciepło parowania','Woda przyjmuje kształt naczynia'],'Kohezja → napięcie powierzchniowe → kulisty kształt kropli.'],
+['q26','Dlaczego to, że woda jest bezbarwna i przezroczysta, ma znaczenie dla życia w jeziorze?',['Światło dociera w głąb wody, więc rośliny i glony mogą prowadzić fotosyntezę','Dzięki temu woda nie zamarza','Dzięki temu ryby nie muszą oddychać','Nie ma żadnego znaczenia'],'Wniosek: właściwość fizyczna → skutek dla ekosystemu.'],
+['q27','W jaki sposób woda „pomaga w rozmnażaniu organizmów”?',['Umożliwia przemieszczanie się plemników, np. u mchów i paproci, oraz zapłodnienie zewnętrzne u ryb i płazów','Woda sama tworzy nowe organizmy','Woda zastępuje komórki rozrodcze','Woda nie ma związku z rozmnażaniem'],'Funkcja wody z notatek z lekcji.'],
+['q28','Do jakiej grupy związków należy woda?',['Związków nieorganicznych','Związków organicznych','Pierwiastków biogennych','Mikroelementów'],'Związki nieorganiczne: woda i sole mineralne.']],
+open:[
+['o1','Określ, od czego zależy zawartość wody w organizmach.','Zależy od środowiska, w którym organizm żyje, od stanu zdrowia oraz od etapu rozwoju (u człowieka: płód ok. 90%, niemowlę 75%, dorosły 60%, osoba starsza 50%). Różne części jednego organizmu też mają różną ilość wody – np. szkliwo 3%, kości 25%, mózg 75%, oko 99%.',['Środowisko życia','Stan zdrowia','Etap rozwoju – z wiekiem wody ubywa','Różne struktury mają różną ilość wody'],'Polecenie kontrolne 1, str. 38'],
+['o2','Wyjaśnij, jakie znaczenie dla organizmów ma fakt, że woda ma największą gęstość w temperaturze 4°C.','Woda o temperaturze 4°C jest najcięższa, więc opada na dno zbiornika. Zimą na dnie zostaje ciekła woda o temperaturze ok. 4°C, a lżejszy lód tworzy się na powierzchni i działa jak warstwa zatrzymująca ciepło w głębszych warstwach. Dzięki temu zbiorniki nie zamarzają do dna, a organizmy wodne przeżywają zimę pod lodem.',['Woda 4°C ma największą gęstość → opada na dno','Lód jest lżejszy, tworzy się na powierzchni i zatrzymuje ciepło','Skutek: organizmy wodne przeżywają zimę pod lodem'],'Polecenie kontrolne 2, str. 38'],
+['o3','Określ, jakie właściwości wody odpowiadają za zjawiska: a) cukier rozpuszcza się w herbacie, b) organizm człowieka utrzymuje stałą temperaturę, c) lód unosi się na powierzchni zbiornika.','a) Woda jest dobrym rozpuszczalnikiem. b) Woda ma duże ciepło właściwe – trzeba dużo energii, by zmienić jej temperaturę, więc chroni przed nagłymi zmianami temperatury (pomaga też wysokie ciepło parowania przy poceniu się). c) Gęstość wody zależy od temperatury – lód ma mniejszą gęstość niż ciekła woda.',['a) dobry rozpuszczalnik','b) duże ciepło właściwe','c) gęstość zależy od temperatury – lód jest lżejszy'],'Polecenie kontrolne 3, str. 38'],
+['o4','Wyjaśnij, czy w upalny dzień powinno się wycierać pot, który chroni organizm przed przegrzaniem. Czy w świecie roślin istnieje podobny mechanizm?','Lepiej nie wycierać potu (najwyżej osuszyć nadmiar, który spływa). Pot chłodzi, bo woda ma wysokie ciepło parowania – parując ze skóry, zabiera z niej dużo ciepła. Wytarty pot nie wyparuje ze skóry, więc jej nie ochłodzi. Podobny mechanizm mają rośliny: woda paruje z liści (transpiracja) i obniża ich temperaturę.',['Odpowiedź: nie wycierać (najwyżej nadmiar)','Uzasadnienie: chłodzi PAROWANIE – wysokie ciepło parowania','Rośliny: parowanie wody z liści (transpiracja) chłodzi roślinę'],'Polecenie kontrolne 4, str. 38'],
+['o5','Wyjaśnij, jak budowa cząsteczki wody wpływa na to, że cząsteczki wody łączą się ze sobą.','Cząsteczka wody ma budowę polarną (jest dipolem): przy atomie tlenu jest cząstkowy ładunek ujemny, a przy atomach wodoru – dodatni. Przeciwne ładunki się przyciągają, więc wodór jednej cząsteczki przyciąga tlen sąsiedniej. Powstają wiązania wodorowe, które łączą cząsteczki w większe zespoły (kohezja).',['Budowa polarna: tlen – ujemny, wodory – dodatnie','Przyciąganie przeciwnych biegunów różnych cząsteczek','Wiązania wodorowe → większe zespoły cząsteczek']],
+['o6','Wyjaśnij, dlaczego człowiek bez wody przeżyje tylko ok. 4 dni, a bez jedzenia ok. 3 tygodni.','Woda jest głównym składnikiem organizmu, umożliwia transport substancji, utrzymanie homeostazy i przebieg procesów życiowych (reakcje z udziałem enzymów zachodzą w wodzie). Jednocześnie tracimy ją bardzo szybko, np. z potem i moczem, więc bez uzupełniania szybko dochodzi do odwodnienia. Przy utracie ok. 20% wody organizm przestaje funkcjonować.',['Woda – główny składnik ciała','Funkcje: transport, homeostaza, środowisko reakcji','Szybko ją tracimy → odwodnienie']],
+['o7','Wymień cztery objawy odwodnienia. Wyjaśnij, kiedy organizm potrzebuje więcej wody i dlaczego.','Objawy: ból i zawroty głowy, suchość w ustach, mała ilość ciemnego moczu, silne pragnienie, sucha mało elastyczna skóra, skurcze mięśni, zmęczenie i senność. Więcej wody potrzeba w upalne dni, podczas choroby i wysiłku – organizm traci wtedy więcej wody (np. z potem), a o odwodnieniu mówimy już przy utracie 1% wody w stosunku do masy ciała.',['4 poprawne objawy','Sytuacje: upał, choroba, wysiłek','Dlaczego: większa utrata wody (pot)']],
+['o8','Wyjaśnij, czym jest turgor i co dzieje się z rośliną, która przez tydzień nie była podlewana.','Turgor to jędrność komórek wynikająca z wypełnienia ich wodą. Gdy roślina nie dostaje wody, a woda wciąż paruje z liści, komórki tracą wodę, turgor spada i roślina więdnie (liście i łodyga opadają). Po podlaniu komórki znów wypełniają się wodą i roślina odzyskuje jędrność.',['Turgor = jędrność komórek wypełnionych wodą','Brak wody (+ parowanie z liści) → spadek turgoru → więdnięcie','Po podlaniu turgor wraca']],
+['o9','Wyjaśnij różnicę między kohezją a adhezją i podaj, jak obie pomagają roślinie.','Kohezja to wzajemne przyciąganie się cząsteczek wody (dzięki wiązaniom wodorowym), adhezja – przyleganie wody do innych powierzchni. W roślinie kohezja utrzymuje ciągły słup wody w naczyniach, a adhezja „przykleja” go do ścianek naczyń. Dzięki temu woda może wędrować od korzeni do liści, skąd paruje.',['Kohezja – woda przyciąga wodę','Adhezja – woda przylega do innych powierzchni','Znaczenie: transport wody w naczyniach od korzeni do liści']],
+['o10','Nartnik, foka pod lodem, ryby rafy koralowej i biegacz – dla każdego wskaż właściwość wody, która jest dla niego ważna, i wyjaśnij dlaczego.','Nartnik – duże napięcie powierzchniowe: woda tworzy elastyczną błonę, po której chodzi. Foka i ryby pod lodem – zależność gęstości od temperatury: lód na powierzchni, ciekła woda 4°C na dnie. Ryby rafy – duże ciepło właściwe: woda nagrzewa się i stygnie powoli, więc temperatura środowiska jest względnie stała. Biegacz – wysokie ciepło parowania: parujący pot chłodzi ciało.',['Nartnik – napięcie powierzchniowe','Organizmy pod lodem – gęstość / 4°C','Ryby rafy – ciepło właściwe','Biegacz – ciepło parowania']]]
+},
+'fiz-5':{subject:'fiz',code:'5',title:'Siły wokół nas. III zasada dynamiki',pages:'str. 46–53',
+tip:'Kartkówka jest z książką, więc liczy się <b>rozumienie</b>. Przy każdej sile pytaj: <b>kto działa, na jakie ciało, jakiego rodzaju to siła i jak jest skierowana?</b>',
+otip:'<b>Schemat dobrej odpowiedzi:</b> 1) nazwij siły i powiedz, <i>na jakie ciało</i> działa każda z nich, 2) wskaż zasadę dynamiki, z której korzystasz, 3) wyciągnij wniosek: czy siły się równoważą, czy ciało ruszy.',
+learn:[
+{h:'Siła jest wektorem',book:'str. 46–47',body:`${VEC}<p>Oddziaływanie ciał jest zawsze <b>wzajemne</b>, a jego miarą jest <b>siła</b>. Siła ma <b>punkt przyłożenia, kierunek, zwrot i wartość</b> (długość wektora), więc jest wielkością wektorową. Jednostka: <b>niuton (1 N)</b>, pomiar: siłomierz.</p><p>Sił nie widać – poznajemy je po <b>skutkach</b>: odkształceniu ciała lub zmianie jego prędkości. <b>Każda siła wywiera skutek tylko na ciało, na które działa</b>, dlatego punkt przyłożenia rysujemy w tym ciele.</p>`},
+{h:'III zasada dynamiki',book:'str. 47',body:`<p>Oddziaływania ciał są zawsze wzajemne. Dwa ciała działają na siebie siłami <b>tego samego rodzaju</b>, <b>o tej samej wartości</b>, lecz <b>o przeciwnych zwrotach</b>. Te siły działają na <b>dwa różne ciała</b> (zasada akcji i reakcji).</p><p>Zapis <b>−F</b> oznacza wektor o tej samej wartości co F, ale o przeciwnym zwrocie. Wartość siły jest zawsze dodatnia. Podobnie droga z A do B i z powrotem do A daje przemieszczenie zero, a liczby 3 i −3 są przeciwne.</p>`,why:'Doświadczenie z gumkami: dwie związane gumki ciągnięte w przeciwne strony wydłużają się <b>tak samo</b> – nawet gdy jedna ręka stoi w miejscu. Obie strony zawsze działają z tą samą siłą.'},
+{h:'Rodzaje sił i ich pary',book:'str. 48–51',body:`<table class="stack"><thead><tr><th>Siła</th><th>Kiedy i jak działa</th><th>Jej para z III zasady</th></tr></thead><tbody>
+<tr><td><b>Nacisk</b></td><td>między stykającymi się ciałami; zawsze <b>prostopadła</b> do powierzchni styku</td><td>siedzisz: ty naciskasz krzesło (akcja), krzesło naciska ciebie (reakcja podłoża)</td></tr>
+<tr><td><b>Tarcie</b></td><td>przy przesuwaniu; zawsze <b>równoległa</b> do powierzchni styku</td><td>stół hamuje książkę, a książka ciągnie stół w kierunku ruchu</td></tr>
+<tr><td><b>Opór</b></td><td>na ciało poruszające się w cieczy lub gazie; <b>przeciwnie do prędkości</b></td><td>powietrze hamuje piłkę, a piłka pcha powietrze przed sobą</td></tr>
+<tr><td><b>Wypór</b></td><td>na ciało zanurzone w cieczy lub gazie; <b>w górę</b></td><td>woda unosi pływaczkę, a pływaczka wypycha wodę w dół</td></tr>
+<tr><td><b>Grawitacja</b> (ciężar)</td><td>Ziemia przyciąga ciała <b>w dół</b>; przyłożona w środku ciężkości</td><td>my przyciągamy Ziemię siłą o tej samej wartości – skutku nie widać, bo Ziemia ma ogromną masę</td></tr></tbody></table>`},
+{h:'Para z III zasady to nie to samo, co siły równoważące się',book:'str. 51',body:`<p><b>Przykład: paczka leży na podłodze.</b> Na paczkę działają: ciężar <b>F<sub>g</sub></b> (Ziemia ciągnie w dół) i nacisk podłogi <b>−F<sub>n</sub></b> (w górę). Te dwie siły <b>się równoważą</b>, ale <b>nie są parą z III zasady</b>, bo działają na to samo ciało i są różnego rodzaju.</p><p>Parą dla F<sub>g</sub> jest siła, z jaką paczka przyciąga Ziemię. Parą dla −F<sub>n</sub> jest siła, z jaką paczka naciska na podłogę.</p>`,why:'<b>Test na parę z III zasady:</b> dwa różne ciała + ten sam rodzaj siły + zamienione role („A działa na B” i „B działa na A”).',trap:'Siły z pary III zasady <b>nigdy się nie równoważą</b>, bo działają na różne ciała. Równoważyć mogą się tylko siły przyłożone do <b>jednego</b> ciała.'},
+{h:'Siły wewnętrzne i zewnętrzne',book:'str. 51–53',body:`<p><b>Siła zewnętrzna</b> pochodzi spoza ciała (układu ciał). <b>Tylko siła zewnętrzna może wprawić ciało (układ) w ruch.</b> Siły wewnętrzne występują parami wewnątrz ciała i się równoważą – np. miliardy oddziaływań między atomami nie poruszają ciała.</p><p><b>Baron Münchhausen:</b> ręka ciągnie głowę w górę, a głowa rękę w dół – to siły wewnętrzne, nie podniosą go. <b>Gałąź</b> działa z zewnątrz, więc daje szansę na ratunek.</p><p><b>Kajakarz</b> pcha wiosłem wodę do tyłu, a woda pcha kajak do przodu. <b>Samochód:</b> koła pchają podłoże do tyłu, a podłoże (tarcie) pcha samochód do przodu – na lodzie koła buksują. <b>Chodzenie</b> to odpychanie podłoża, dlatego na lodzie jest trudne.</p>`,why:'Od nas zależy, co nazwiemy ciałem, a co układem. Książka i deskorolka jako jedno ciało: tarcie między nimi jest wewnętrzne, a zewnętrzna jest tylko siła ręki. Gdy rozpatrujemy je osobno, wszystkie siły są zewnętrzne.'}
+],
+cards:[
+['c1','Siła','Wektorowa wielkość fizyczna – miara oddziaływania między ciałami. Jednostka: niuton (1 N), pomiar: siłomierz.'],
+['c2','Cechy wektora siły','Punkt przyłożenia, kierunek, zwrot, wartość (długość).'],
+['c3','Skutki działania siły','Odkształcenie ciała lub zmiana jego prędkości. Siła wywiera skutek tylko na ciało, na które działa.'],
+['c4','III zasada dynamiki','Dwa ciała działają na siebie siłami tego samego rodzaju, o tej samej wartości i przeciwnych zwrotach.'],
+['c5','Para sił z III zasady','Działają na DWA RÓŻNE ciała – dlatego nigdy się nie równoważą.'],
+['c6','Siły równoważące się','Działają na JEDNO ciało, mają równe wartości i przeciwne zwroty.'],
+['c7','Wektor −F','Ta sama wartość co F, przeciwny zwrot. Wartość siły jest zawsze dodatnia.'],
+['c8','Siła nacisku','Zawsze prostopadła do powierzchni styku. Akcja (na krzesło) i reakcja podłoża (na osobę).'],
+['c9','Siła tarcia','Zawsze równoległa do powierzchni styku. Dzięki niej chodzimy i jeżdżą samochody.'],
+['c10','Siła oporu','Działa na ciało poruszające się w cieczy lub gazie, przeciwnie do jego prędkości.'],
+['c11','Siła wyporu','Działa na ciało zanurzone w cieczy lub gazie, w górę.'],
+['c12','Siła grawitacji (ciężar)','Ziemia przyciąga ciało w dół; ciało przyciąga Ziemię siłą o tej samej wartości.'],
+['c13','Środek ciężkości','Punkt przyłożenia siły grawitacji; u kulki w jej środku, u stojącego człowieka trochę poniżej pępka.'],
+['c14','Siła wewnętrzna','Działa między częściami tego samego ciała lub układu; pary takich sił się równoważą.'],
+['c15','Siła zewnętrzna','Pochodzi spoza ciała (układu). Tylko ona może wprawić ciało w ruch.'],
+['c16','Ciało czy układ ciał?','Od nas zależy. Książka + deskorolka razem → tarcie między nimi jest siłą wewnętrzną.']],
+quiz:[
+['q1','Siedzisz na krześle. Która siła tworzy parę z III zasady dynamiki z siłą, z jaką naciskasz na krzesło?',['Siła, z jaką krzesło naciska na ciebie','Siła, z jaką Ziemia przyciąga ciebie','Siła, z jaką podłoga naciska na krzesło','Siła tarcia nóg krzesła o podłogę'],'Para: te same dwa ciała (ty i krzesło), ten sam rodzaj (nacisk), przeciwne zwroty.'],
+['q2','Na paczkę leżącą na podłodze działa ciężar F<sub>g</sub> i nacisk podłogi −F<sub>n</sub>. Co jest prawdą?',['Równoważą się, ale nie są parą z III zasady – działają na to samo ciało i są różnego rodzaju','Są parą sił z III zasady dynamiki','Nie równoważą się, bo mają przeciwne zwroty','Są parą z III zasady, bo mają równe wartości'],'Przykład 1 ze str. 51 – najczęstsza pułapka.'],
+['q3','Ziemia przyciąga paczkę siłą F<sub>g</sub>. Parą z III zasady dla tej siły jest:',['siła, z jaką paczka przyciąga Ziemię','siła, z jaką podłoga naciska na paczkę','siła, z jaką paczka naciska na podłogę','siła oporu powietrza'],'Para: Ziemia ↔ paczka, obie siły grawitacyjne.'],
+['q4','Dlaczego dwie siły z III zasady dynamiki nigdy się nie równoważą?',['Bo działają na dwa różne ciała, a równoważyć się mogą tylko siły działające na to samo ciało','Bo mają różne wartości','Bo mają różne kierunki','Bo jedna z nich jest zawsze większa'],'Każda siła wywiera skutek tylko na ciało, na które działa.'],
+['q5','Baron Münchhausen ciągnie się za włosy w górę. Dlaczego nie wydostanie się z bagna?',['Ręka ciągnie głowę w górę, a głowa rękę w dół – to siły wewnętrzne; ruch może wywołać tylko siła zewnętrzna','Bo siła jego ręki jest mniejsza od ciężaru','Bo bagno ma za duży wypór','Bo siły tarcia są prostopadłe do powierzchni'],'Podręcznik: wiele osób działa na włosy siłą większą od ciężaru, a i tak to nie pomaga.'],
+['q6','Tonący chwyta gałąź i ciągnie ją w dół. Dlaczego to pomaga, a ciągnięcie za włosy nie?',['Gałąź jest poza ciałem człowieka – siła, z jaką ciągnie go w górę, jest siłą zewnętrzną','Bo gałąź jest lżejsza od włosów','Bo ciągnięcie w dół zmniejsza grawitację','Bo gałąź wytwarza siłę wyporu'],'Siły ręka–gałąź działają na różne ciała, więc się nie równoważą.'],
+['q7','Jak kajakarz wprawia kajak w ruch?',['Pcha wiosłem wodę do tyłu, a woda pcha kajak do przodu (siła zewnętrzna)','Pcha rękami kajak do przodu','Siła jego mięśni działa bezpośrednio na kajak','Wypór wody pcha kajak do przodu'],'Ryc. 5.10.'],
+['q8','Samochód na oblodzonej drodze kręci kołami w miejscu. Dlaczego nie jedzie?',['Prawie nie ma tarcia, więc podłoże nie może pchnąć samochodu do przodu','Bo silnik jest za słaby','Bo lód ma duży wypór','Bo siły wewnętrzne silnika się nie równoważą'],'Ruch samochodu umożliwia siła tarcia – siła zewnętrzna od podłoża.'],
+['q9','Idąc, stopa odpycha podłoże do tyłu. Jak skierowana jest siła tarcia, z jaką podłoże działa na stopę?',['Do przodu – to ona pcha człowieka w kierunku ruchu','Do tyłu','Pionowo w górę','Pionowo w dół'],'Ryc. 5.12: dlatego na lodzie chodzi się tak trudno.'],
+['q10','Siła nacisku jest zawsze ___, a siła tarcia ___ do powierzchni styku ciał.',['prostopadła; równoległa','równoległa; prostopadła','pionowa; pozioma','równoległa; równoległa'],'Uwaga: na pochyłej powierzchni nacisk nie jest pionowy, ale wciąż jest prostopadły do powierzchni.'],
+['q11','Piłka leci w prawo. Jak jest skierowana siła oporu powietrza działająca na piłkę?',['W lewo – przeciwnie do prędkości piłki','W prawo – zgodnie z prędkością','Pionowo w górę','Pionowo w dół'],'Opór zawsze działa przeciwnie do prędkości ciała.'],
+['q12','Na pływaczkę działa wypór w górę. Jaka siła tworzy z nim parę z III zasady?',['Siła, z jaką pływaczka wypycha wodę w dół','Ciężar pływaczki','Siła oporu wody','Siła, z jaką Ziemia przyciąga wodę'],'Ciężar pływaczki równoważy wypór, ale to nie jest para z III zasady (to samo ciało, różne rodzaje sił).'],
+['q13','Ziemia przyciąga człowieka siłą 500 N. Z jaką siłą człowiek przyciąga Ziemię?',['500 N, skierowaną w stronę człowieka','0 N – człowiek nie przyciąga Ziemi','Dużo mniejszą, bo człowiek ma małą masę','5000 N'],'III zasada: ta sama wartość, przeciwny zwrot.'],
+['q14','Dlaczego nie widać, że Ziemia „spada” w stronę skaczącego człowieka?',['Siły są równe, ale Ziemia ma ogromną masę, więc skutek tej siły jest niezauważalny','Bo siła działająca na Ziemię jest dużo mniejsza','Bo na Ziemię nie działają żadne siły','Bo III zasada nie dotyczy grawitacji'],'Ta sama siła, ale ogromna masa → znikome przyspieszenie (II zasada).'],
+['q15','Dwie jednakowe związane gumki są ciągnięte w przeciwne strony. Jedna ręka stoi w miejscu. Co zobaczysz?',['Obie gumki wydłużą się tak samo','Bardziej wydłuży się gumka trzymana ruchomą ręką','Wydłuży się tylko gumka ruchomej ręki','Żadna się nie wydłuży'],'Doświadczenie 2 ze str. 47 – oddziaływanie jest wzajemne i równe.'],
+['q16','Przesuwasz ręką książkę leżącą na deskorolce. Co wprawia w ruch deskorolkę?',['Siła tarcia, z jaką książka działa na deskorolkę','Siła ręki działająca bezpośrednio na deskorolkę','Opór powietrza','Wypór'],'Ryc. 5.5: F<sub>t</sub> (akcja) porusza deskorolkę, −F<sub>t</sub> (reakcja) hamuje książkę.'],
+['q17','Książkę i deskorolkę traktujemy jako JEDEN układ. Która siła jest wtedy zewnętrzna?',['Siła ręki – tarcie między książką a deskorolką staje się siłą wewnętrzną','Tarcie między książką a deskorolką','Wszystkie siły są wewnętrzne','Żadna'],'To od nas zależy, co nazwiemy ciałem, a co układem ciał.'],
+['q18','W ciele miliardy atomów działają na siebie siłami. Dlaczego te siły nie poruszają ciała?',['To siły wewnętrzne – występują parami i wzajemnie się równoważą','Bo atomy się nie poruszają','Bo atomy nie mają masy','Bo te siły nie istnieją'],'Dlatego ciało traktujemy jako całość, na którą wpływają tylko siły zewnętrzne.'],
+['q19','Co oznacza zapis −F przy wektorze siły?',['Wektor o tej samej wartości co F, ale o przeciwnym zwrocie','Siłę o ujemnej wartości','Siłę mniejszą od zera','Siłę, która nie działa'],'Wartość siły jest zawsze dodatnia; minus mówi tylko o zwrocie.'],
+['q20','Turysta przeszedł z A do B, a potem z B do A. Jakie jest jego przemieszczenie?',['Zero – wektory A→B i B→A są przeciwne','Dwa razy odległość AB','Odległość AB','Nie da się ustalić'],'Rys. 5.3 – przykład wektorów przeciwnych.'],
+['q21','Która z wymienionych NIE jest cechą wektora siły?',['Masa','Punkt przyłożenia','Kierunek i zwrot','Wartość'],'Cechy wektora: punkt przyłożenia, kierunek, zwrot, wartość.'],
+['q22','Po czym poznajemy, że działa siła, skoro sił nie widać?',['Po skutkach: odkształceniu ciała lub zmianie jego prędkości','Po kolorze ciała','Po masie ciała','Siły zawsze widać'],'Str. 47.'],
+['q23','Stoisz jedną nogą na nieruchomym stopniu, drugą na deskorolce. Kiedy łatwiej ruszyć do przodu?',['Gdy odpychasz się nogą stojącą na stopniu – stopień się nie przesuwa i pcha cię do przodu','Gdy odpychasz się nogą stojącą na deskorolce','Tak samo w obu przypadkach','W żadnym przypadku'],'Odpychana deskorolka sama odjeżdża do tyłu, więc słabo cię pcha.'],
+['q24','Która para sił to para z III zasady dynamiki?',['Koło samochodu pcha podłoże do tyłu, a podłoże pcha koło do przodu','Siła napędu i siła oporu działające na jadący samochód','Ciężar jabłka i nacisk wagi na jabłko','Ciężar i wypór działające na żaglówkę'],'Pozostałe pary działają na jedno ciało – to siły równoważące się, nie pary z III zasady.']],
+open:[
+['o1','Wyjaśnij, czym różni się para sił z III zasady dynamiki od dwóch sił, które się równoważą. Posłuż się przykładem paczki leżącej na podłodze.','Para sił z III zasady działa na dwa różne ciała, siły są tego samego rodzaju, mają tę samą wartość i przeciwne zwroty – np. Ziemia przyciąga paczkę, a paczka przyciąga Ziemię. Siły równoważące się działają na to samo ciało – na paczkę działa ciężar F<sub>g</sub> (w dół) i nacisk podłogi −F<sub>n</sub> (w górę). Mają równe wartości, ale są różnego rodzaju, więc nie są parą z III zasady. Siły z pary III zasady nigdy się nie równoważą, bo działają na różne ciała.',['Para III zasady: dwa różne ciała, ten sam rodzaj, równe wartości, przeciwne zwroty','Równoważą się tylko siły działające na to samo ciało','Przykład: F<sub>g</sub> i −F<sub>n</sub> na paczkę równoważą się, ale nie są parą','Para dla F<sub>g</sub>: paczka przyciąga Ziemię (lub dla −F<sub>n</sub>: paczka naciska podłogę)'],'Przykład 1, str. 51'],
+['o2','Wyjaśnij, dlaczego baron Münchhausen nie mógł wyciągnąć się z bagna za włosy, a chwycenie gałęzi daje szansę na ratunek.','Ręka ciągnie głowę w górę, a głowa ciągnie rękę w dół siłą o tej samej wartości (III zasada). Obie siły działają wewnątrz jednego ciała – są siłami wewnętrznymi i się równoważą, więc nie poruszą człowieka. Tylko siła zewnętrzna może wprawić ciało w ruch. Gdy ciągniemy gałąź w dół, gałąź ciągnie nas w górę – ta siła pochodzi spoza ciała, więc może nas podnieść.',['Ręka–głowa: siły o równych wartościach, przeciwnych zwrotach','To siły wewnętrzne – równoważą się','Tylko siła zewnętrzna może wprawić ciało w ruch','Gałąź działa na człowieka siłą zewnętrzną w górę'],'Str. 51'],
+['o3','Wyjaśnij, dzięki jakiej sile porusza się samochód i dlaczego na lodzie może stać w miejscu, chociaż jego koła się kręcą.','Koła pchają podłoże do tyłu, a podłoże – zgodnie z III zasadą – pcha koła, a więc samochód, do przodu. To siła tarcia, która dla samochodu jest siłą zewnętrzną. Na lodzie tarcie jest bardzo małe, więc koła się ślizgają i podłoże nie może pchnąć samochodu – obrót kół nie powoduje ruchu.',['Koła pchają podłoże do tyłu, podłoże pcha samochód do przodu','To siła tarcia – siła zewnętrzna','Na lodzie prawie nie ma tarcia → brak siły napędzającej'],'Str. 52'],
+['o4','Opisz siły nacisku podczas siedzenia na krześle. Które tworzą parę z III zasady i jak są skierowane?','Osoba naciska na krzesło siłą F<sub>n</sub> skierowaną w dół i przyłożoną do krzesła (siła akcji). Krzesło naciska na osobę siłą −F<sub>n</sub> skierowaną w górę i przyłożoną do osoby (siła reakcji podłoża). To para z III zasady: równe wartości, przeciwne zwroty, dwa różne ciała – dlatego nie łączymy ich na rysunku. Siły nacisku są zawsze prostopadłe do powierzchni styku.',['F<sub>n</sub> na krzesło (w dół) i −F<sub>n</sub> na osobę (w górę)','To para z III zasady – różne ciała, ten sam rodzaj','Siły nacisku są prostopadłe do powierzchni styku'],'Str. 48'],
+['o5','Porównaj siłę tarcia i siłę oporu: kiedy działają, jak są skierowane i co tworzy z nimi parę z III zasady.','Tarcie działa między stykającymi się powierzchniami i jest zawsze równoległe do powierzchni styku. Gdy przesuwamy książkę po stole, stół działa na książkę tarciem przeciwnie do ruchu, a książka na stół tarciem zgodnie z ruchem. Opór działa na ciało poruszające się w cieczy lub gazie i jest skierowany przeciwnie do prędkości. Jego parą jest siła, z jaką ciało pcha ośrodek (np. powietrze) przed sobą.',['Tarcie – równoległe do powierzchni styku','Opór – w cieczy lub gazie, przeciwnie do prędkości','Pary: tarcie działające na drugie ciało; siła, z jaką ciało pcha ośrodek'],'Str. 49'],
+['o6','Kajakarz siedzi w kajaku. Wyjaśnij, dlaczego nie ruszy, pchając rękami burtę, a ruszy, wiosłując.','Pchając burtę, kajakarz działa siłą wewnętrzną w układzie kajakarz–kajak. Kajak działa na niego taką samą siłą w przeciwną stronę, siły się równoważą i układ stoi. Wiosłując, kajakarz pcha wiosłem wodę do tyłu, a woda, czyli coś spoza układu, pcha wiosło i kajak do przodu. To siła zewnętrzna, która może wprawić układ w ruch.',['Pchanie burty – siły wewnętrzne układu, równoważą się','Wiosło pcha wodę do tyłu, woda pcha kajak do przodu (III zasada)','Tylko siła zewnętrzna wprawia układ w ruch']],
+['o7','Ziemia przyciąga cię siłą 500 N. Z jaką siłą ty przyciągasz Ziemię? Dlaczego nie widać skutków tej siły?','Też siłą 500 N, skierowaną przeciwnie, czyli w moją stronę – wynika to z III zasady dynamiki. Siły są równe, ale Ziemia ma ogromną masę, więc ta sama siła prawie wcale nie zmienia jej ruchu (z II zasady przyspieszenie a = F : m jest znikome).',['500 N, przeciwny zwrot','Powołanie się na III zasadę','Skutek niewidoczny z powodu ogromnej masy Ziemi'],'Str. 51'],
+['o8','Wyjaśnij, dlaczego chodzenie po lodzie jest trudne.','Idąc, odpychamy stopą podłoże do tyłu, a podłoże działa na stopę siłą tarcia skierowaną do przodu (III zasada) – to ona nas napędza. Na lodzie tarcie jest bardzo małe, więc stopa ślizga się do tyłu, a podłoże nie może działać na nas wystarczającą siłą do przodu.',['Stopa pcha podłoże do tyłu, podłoże pcha nas do przodu','To siła tarcia','Na lodzie małe tarcie → mała siła napędzająca, poślizg'],'Str. 52']]
+},
+'fiz-6':{subject:'fiz',code:'6',title:'Siła wypadkowa. I zasada dynamiki',pages:'str. 55–59 + notatki',
+tip:'Najpierw ustal <b>wszystkie siły działające na jedno ciało</b>, potem rozpatrz osobno <b>pion</b> i <b>poziom</b>. Wypadkowa równa zeru = ciało nie zmienia swojego ruchu.',
+otip:'<b>Schemat dobrej odpowiedzi:</b> 1) wypisz siły działające na ciało, 2) ustal, czy się równoważą (wypadkowa = 0?), 3) powołaj się na zasadę dynamiki i wyciągnij wniosek. W obliczeniach pisz wzór, podstawienie, wynik z jednostką i zwrot wypadkowej.',
+learn:[
+{h:'Siła wypadkowa i składanie sił',book:'str. 55',body:`<p>Gdy na ciało działa kilka sił, o jego zachowaniu decyduje <b>siła wypadkowa</b> – jedna siła, która zastępuje wszystkie i daje taki sam skutek. Znajdowanie jej to <b>składanie sił</b>, czyli dodawanie wektorów.</p><p><b>Metoda trójkąta:</b> drugi wektor przesuwamy równolegle tak, by jego początek był w końcu pierwszego. Wypadkowa łączy początek pierwszego z końcem drugiego.</p><p><b>Metoda równoległoboku</b> (notatki): oba wektory zaczepiamy we wspólnym punkcie i dorysowujemy równoległobok. Wypadkowa to przekątna wychodząca ze wspólnego początku.</p><p>Kilka wektorów dodajemy po kolei: (u + v) + w. Wektory przeciwne się znoszą: <b>u + (−u) = 0</b>.</p>`},
+{h:'Trzy przypadki',book:'str. 55–56',body:`${CASES}<table><thead><tr><th>Siły</th><th>Wartość wypadkowej</th><th>Przykład</th></tr></thead><tbody><tr><td>zgodne (ten sam kierunek i zwrot)</td><td>F<sub>w</sub> = F<sub>1</sub> + F<sub>2</sub></td><td>2 N + 4 N = 6 N</td></tr><tr><td>przeciwne zwroty</td><td>F<sub>w</sub> = F<sub>1</sub> − F<sub>2</sub>, zwrot większej</td><td>6 N − 2 N = 4 N</td></tr><tr><td>prostopadłe</td><td>F<sub>w</sub>² = F<sub>1</sub>² + F<sub>2</sub>² (Pitagoras)</td><td>3 N i 4 N → 5 N</td></tr></tbody></table>`,why:'Siły to wektory, więc ich wartości dodajemy wprost tylko wtedy, gdy mają ten sam kierunek i zwrot. Wypadkowa dwóch sił zawsze leży między różnicą a sumą ich wartości.',trap:'Dla sił prostopadłych 3 N i 4 N wypadkowa to <b>5 N, nie 7 N</b>. Przykład z książki: 2,6 N i 1,3 N → √(2,6² + 1,3²) ≈ 2,9 N.'},
+{h:'Policz wypadkową',body:`<div class="calc"><label>F₁ [N]<input id="cF1" inputmode="decimal" value="3"></label><label>F₂ [N]<input id="cF2" inputmode="decimal" value="4"></label><label>Siły są<select id="cK"><option value="z">zgodne</option><option value="p">przeciwne</option><option value="t" selected>prostopadłe</option></select></label></div><div class="why" id="cOut"></div><p class="meta">Najpierw policz sama, potem sprawdź tutaj.</p>`},
+{h:'I zasada dynamiki (zasada bezwładności)',book:'str. 57',body:`<p><b>Ciało zachowuje swój stan spoczynku lub ruchu jednostajnego prostoliniowego, gdy siła wypadkowa działających na nie sił jest równa zeru</b> (siły się równoważą).</p><p>Foremka do babeczek po chwili spada ze stałą prędkością, bo jej ciężar równoważy opór powietrza.</p>`,trap:'Wypadkowa równa zeru <b>nie oznacza, że ciało stoi</b>. O tym, czy ciało się porusza, czy spoczywa, decyduje stan ruchu <b>tuż przed</b> zrównoważeniem się sił.'},
+{h:'Przykłady z podręcznika',book:'str. 56–59',body:`<table class="stack"><thead><tr><th>Sytuacja</th><th>Które siły się równoważą</th><th>Wniosek</th></tr></thead><tbody>
+<tr><td><b>Jabłko na wadze</b></td><td>ciężar F<sub>g</sub> i nacisk wagi na jabłko −F<sub>n</sub></td><td>jabłko spoczywa, więc nacisk równoważy ciężar</td></tr>
+<tr><td><b>Spadochroniarz</b></td><td>ciężar F<sub>g</sub> i siła od spadochronu F<sub>s</sub></td><td>po otwarciu czaszy opór rośnie; gdy F<sub>s</sub> = F<sub>g</sub>, spada ruchem jednostajnym</td></tr>
+<tr><td><b>Samochód</b> ze stałą prędkością</td><td>napęd F<sub>nap</sub> i opór F<sub>op</sub></td><td>F<sub>w</sub> = F<sub>nap</sub> − F<sub>op</sub> = 0</td></tr>
+<tr><td><b>Żaglówka</b> ze stałą prędkością</td><td>pion: ciężar i wypór; poziom: napęd i opór</td><td>F<sub>wyp</sub> = F<sub>g</sub> oraz F<sub>nap</sub> = F<sub>op</sub></td></tr>
+<tr><td><b>Przeciąganie liny</b></td><td>siła Grześka i siła Małgosi działające na linę</td><td>gdy F<sub>G</sub> = F<sub>M</sub>, lina stoi; gdy jedna jest większa, lina rusza w jej stronę</td></tr></tbody></table>`,why:'Najprościej rozpatrzyć osobno siły w <b>pionie</b> i w <b>poziomie</b>.'},
+{h:'Ważenie ciał',book:'str. 58',body:`<p>Waga kuchenna mierzy <b>siłę nacisku</b>, ale jest wyskalowana w kilogramach. Siłę w niutonach otrzymamy, mnożąc masę przez przyspieszenie ziemskie: <b>F = m · g</b>, g ≈ 9,8 m/s² (w zadaniach często 10 m/s²).</p><p>Na Księżycu waga sprężynowa pokazałaby zupełnie inną masę młotka, a <b>szalkowa</b> – prawidłową, bo porównuje ciężar ciała z ciężarem odważników, które zmieniają się tak samo.</p>`},
+{h:'Trzy zasady dynamiki (notatki)',body:`<p><b>I zasada – bezwładności:</b> jeżeli siły działające na ciało się równoważą, ciało pozostaje w spoczynku lub porusza się ruchem jednostajnym prostoliniowym.</p><p><b>II zasada:</b> przyspieszenie ciała jest wprost proporcjonalne do siły wypadkowej i odwrotnie proporcjonalne do masy ciała. <b>F = m · a</b> (więc a = F : m).</p><p><b>III zasada – akcji i reakcji:</b> jeżeli jedno ciało działa na drugie siłą, to drugie działa na pierwsze siłą o takiej samej wartości, ale przeciwnym zwrocie. Siły akcji i reakcji działają na <b>dwa różne ciała</b>.</p>`,why:'Ta sama siła nadaje mniejszej masie większe przyspieszenie: pusty wózek rozpędzisz łatwiej niż pełny.'}
+],
+cards:[
+['c1','Siła wypadkowa','Jedna siła, która zastępuje kilka sił i daje taki sam skutek. To ona decyduje o zachowaniu ciała.'],
+['c2','Składanie sił','Znajdowanie siły wypadkowej, czyli dodawanie wektorów sił.'],
+['c3','Metoda trójkąta','Początek drugiego wektora w końcu pierwszego; wypadkowa: od początku pierwszego do końca drugiego.'],
+['c4','Metoda równoległoboku','Wspólny początek, dorysowujemy równoległobok; wypadkowa = przekątna ze wspólnego początku.'],
+['c5','Siły zgodne','F<sub>w</sub> = F<sub>1</sub> + F<sub>2</sub>, zwrot taki jak obu sił.'],
+['c6','Siły o przeciwnych zwrotach','F<sub>w</sub> = F<sub>1</sub> − F<sub>2</sub> (większa − mniejsza), zwrot większej siły.'],
+['c7','Siły prostopadłe','F<sub>w</sub>² = F<sub>1</sub>² + F<sub>2</sub>² (Pitagoras), np. 3 N i 4 N → 5 N.'],
+['c8','u + (−u)','= 0. Wektory przeciwne się znoszą.'],
+['c9','I zasada dynamiki (bezwładności)','Gdy wypadkowa = 0, ciało spoczywa lub porusza się ruchem jednostajnym prostoliniowym.'],
+['c10','Co decyduje: stoi czy jedzie?','Stan ruchu tuż przed zrównoważeniem się sił.'],
+['c11','II zasada dynamiki','Przyspieszenie wprost proporcjonalne do F<sub>w</sub>, odwrotnie proporcjonalne do masy: F = m · a.'],
+['c12','III zasada (akcji i reakcji)','Ta sama wartość, przeciwny zwrot, dwa różne ciała.'],
+['c13','Spadochroniarz','Po otwarciu czaszy F<sub>s</sub> = F<sub>g</sub> → spada ruchem jednostajnym.'],
+['c14','Żaglówka ze stałą prędkością','Pion: wypór = ciężar. Poziom: napęd = opór.'],
+['c15','Waga kuchenna','Mierzy siłę nacisku, wyskalowana w kg. F = m · g, g ≈ 9,8 m/s².'],
+['c16','Waga szalkowa','Porównuje ciężar ciała i odważników – wynik prawidłowy także na Księżycu.']],
+quiz:[
+['q1','Na skrzynię działają w prawo dwie siły: 2 N i 4 N. Ile wynosi siła wypadkowa?',['6 N w prawo','2 N w prawo','8 N w prawo','6 N w lewo'],'Siły zgodne: F<sub>w</sub> = F<sub>1</sub> + F<sub>2</sub>.'],
+['q2','Na skrzynię działa siła 6 N w prawo i 2 N w lewo. Wypadkowa wynosi:',['4 N w prawo','8 N w prawo','4 N w lewo','3 N w prawo'],'Przeciwne zwroty: większa − mniejsza, zwrot większej.'],
+['q3','Na ciało działają dwie prostopadłe siły: 3 N i 4 N. Wypadkowa ma wartość:',['5 N','7 N','1 N','12 N'],'√(3² + 4²) = √25 = 5 N.'],
+['q4','Dlaczego wypadkowa prostopadłych sił 3 N i 4 N NIE wynosi 7 N?',['Siły to wektory – dodajemy je z uwzględnieniem kierunków; dla prostopadłych stosujemy twierdzenie Pitagorasa','Bo siły prostopadłe zawsze się odejmują','Bo jedna z sił się nie liczy','Bo wypadkowa jest zawsze mniejsza od każdej z sił'],'Wartości dodajemy wprost tylko przy siłach zgodnych.'],
+['q5','Dwie prostopadłe siły: 2,6 N i 1,3 N. Wypadkowa ma wartość około:',['2,9 N','3,9 N','1,3 N','3,4 N'],'Przykład 1 ze str. 56: √(6,76 + 1,69) = √8,45 ≈ 2,9 N.'],
+['q6','Jaką wartość może mieć wypadkowa sił 5 N i 8 N (zależnie od ich kierunków)?',['Każdą od 3 N do 13 N','Tylko 13 N','Tylko 3 N','Więcej niż 13 N'],'Najwięcej przy zgodnych (13 N), najmniej przy przeciwnych (3 N); prostopadłe dadzą ok. 9,4 N.'],
+['q7','Samochód jedzie po prostej ze stałą prędkością. Co wiesz o siłach w poziomie?',['Siła napędu równoważy siłę oporu – wypadkowa wynosi zero','Siła napędu jest większa od oporu','Na samochód nie działają żadne siły','Opór jest większy od napędu'],'Ryc. 6.3: F<sub>w</sub> = F<sub>nap</sub> − F<sub>op</sub> = 0.'],
+['q8','Wypadkowa sił działających na ciało wynosi zero. Co może robić to ciało?',['Spoczywać albo poruszać się ruchem jednostajnym prostoliniowym','Tylko spoczywać','Tylko przyspieszać','Tylko zwalniać'],'Najczęstsza pułapka: wypadkowa zero nie znaczy „stoi”.'],
+['q9','Od czego zależy, czy ciało, na które działają zrównoważone siły, stoi, czy się porusza?',['Od stanu ruchu tuż przed zrównoważeniem się sił','Od masy ciała','Od tego, która siła jest większa','Od kształtu ciała'],'Str. 58.'],
+['q10','Spadochroniarz z otwartym spadochronem spada ze stałą prędkością. Dlaczego?',['Ciężar jest zrównoważony przez siłę od spadochronu, więc wypadkowa wynosi zero','Bo na spadochroniarza nie działa grawitacja','Bo opór jest cały czas większy od ciężaru','Bo jego ciężar maleje'],'Ryc. 6.5 i I zasada.'],
+['q11','Tuż po otwarciu spadochronu opór jest większy od ciężaru. Co się dzieje?',['Wypadkowa jest skierowana w górę – spadochroniarz zwalnia','Spadochroniarz zaczyna lecieć w górę','Spada coraz szybciej','Nic się nie zmienia'],'Wypadkowa różna od zera zmienia ruch: skierowana przeciwnie do prędkości hamuje. Gdy siły się zrównoważą, ruch stanie się jednostajny.'],
+['q12','Foremka do babeczek po chwili spada ze stałą prędkością. Jak to wyjaśnić?',['Ciężar foremki jest równoważony przez opór powietrza, więc porusza się ruchem jednostajnym','Foremka jest za lekka, by działała na nią grawitacja','Opór powietrza jest równy zeru','Foremka cały czas przyspiesza'],'Str. 57.'],
+['q13','Jabłko leży na wadze. Które siły działające NA JABŁKO się równoważą?',['Ciężar jabłka i siła, z jaką waga naciska na jabłko','Ciężar jabłka i siła, z jaką jabłko naciska na wagę','Nacisk jabłka na wagę i nacisk wagi na jabłko','Żadne'],'Nacisk jabłka na wagę i wagi na jabłko to para z III zasady – działają na różne ciała.'],
+['q14','Żaglówka płynie ze stałą prędkością. Które siły się równoważą?',['Ciężar z wyporem (pion) oraz siła napędzająca z oporem (poziom)','Ciężar z siłą napędzającą','Wypór z oporem','Żadne – żaglówka się porusza'],'Ryc. 6.6. Rozpatrujemy osobno pion i poziom.'],
+['q15','Grzesiek i Małgosia ciągną linę w przeciwne strony siłami po 300 N. Co się dzieje z liną?',['Pozostaje nieruchoma – siły się równoważą, wypadkowa = 0','Przesuwa się w stronę Grześka','Wypadkowa wynosi 600 N','Porusza się ruchem przyspieszonym'],'I zasada dynamiki.'],
+['q16','Grzesiek ciągnie linę siłą 320 N, Małgosia 300 N w przeciwną stronę. Wypadkowa:',['20 N w stronę Grześka','620 N','20 N w stronę Małgosi','0 N'],'320 N − 300 N = 20 N, zwrot większej siły.'],
+['q17','Waga kuchenna pokazuje 0,5 kg. Z jaką siłą jabłko naciska na wagę (g ≈ 10 m/s²)?',['ok. 5 N','0,5 N','50 N','0,05 N'],'F = m · g = 0,5 kg · 10 m/s² = 5 N (z g = 9,8 m/s²: 4,9 N).'],
+['q18','Astronauta waży młotek na Księżycu. Która waga pokaże prawidłową masę?',['Szalkowa – porównuje ciężar młotka z ciężarem odważników, które zmieniają się tak samo','Sprężynowa – bo mierzy siłę nacisku','Obie pokażą to samo co na Ziemi','Żadna'],'Warto wiedzieć, str. 58.'],
+['q19','Jak znajdujemy wypadkową metodą równoległoboku?',['Oba wektory rysujemy ze wspólnego początku i dorysowujemy równoległobok – wypadkowa to przekątna z tego początku','Łączymy końce obu wektorów','Dodajemy długości wektorów linijką','Wybieramy dłuższy wektor'],'Notatki z lekcji.'],
+['q20','Na czym polega metoda trójkąta?',['Początek drugiego wektora przykładamy do końca pierwszego; wypadkowa biegnie od początku pierwszego do końca drugiego','Wektory rysujemy w przeciwne strony','Łączymy początki obu wektorów','Wypadkowa biegnie od końca drugiego do początku pierwszego'],'Str. 55.'],
+['q21','Ile wynosi u + (−u)?',['0 (wektor zerowy)','2u','u','−2u'],'Wektory przeciwne się znoszą – jak droga A→B→A.'],
+['q22','Na ciało o masie 2 kg działa siła wypadkowa 10 N. Jakie przyspieszenie uzyska?',['5 m/s²','20 m/s²','12 m/s²','0,2 m/s²'],'II zasada: a = F : m = 10 N : 2 kg = 5 m/s².'],
+['q23','Tę samą siłę przyłożono do pustego wózka i do wózka z ładunkiem. Który przyspieszy bardziej?',['Pusty – przyspieszenie jest odwrotnie proporcjonalne do masy','Z ładunkiem','Oba tak samo','Żaden'],'II zasada dynamiki.'],
+['q24','Którą zasadę nazywamy zasadą bezwładności, a którą zasadą akcji i reakcji?',['I – bezwładności; III – akcji i reakcji','I – akcji i reakcji; III – bezwładności','II – bezwładności; I – akcji i reakcji','III – bezwładności; II – akcji i reakcji'],'Notatki: trzy zasady dynamiki.'],
+['q25','Wózek jedzie ze stałą prędkością. Nagle siła napędu staje się większa od oporu. Co się stanie?',['Wypadkowa jest skierowana do przodu – wózek przyspiesza','Wózek dalej jedzie ze stałą prędkością','Wózek się zatrzyma','Wózek zacznie jechać do tyłu'],'Siły przestały się równoważyć, więc ruch się zmienia.']],
+open:[
+['o1','Na skrzynię działają dwie siły: 5 N i 12 N. Oblicz wypadkową, gdy siły są a) zgodne, b) przeciwnie zwrócone, c) prostopadłe.','a) F<sub>w</sub> = 5 N + 12 N = 17 N, zwrot taki jak obu sił. b) F<sub>w</sub> = 12 N − 5 N = 7 N, zwrot siły 12 N. c) F<sub>w</sub> = √(5² + 12²) = √(25 + 144) = √169 = 13 N.',['a) 17 N','b) 7 N, zwrot większej siły','c) 13 N z twierdzenia Pitagorasa','Wzór, podstawienie, jednostka']],
+['o2','Wyjaśnij na podstawie I zasady dynamiki, dlaczego spadochroniarz po otwarciu spadochronu spada ruchem jednostajnym.','Po otwarciu czaszy siła oporu bardzo rośnie. Po chwili ciężar F<sub>g</sub> jest zrównoważony przez siłę F<sub>s</sub> pochodzącą od spadochronu, więc wypadkowa wynosi zero. Zgodnie z I zasadą ciało zachowuje wtedy swój stan ruchu: skoro spadochroniarz już spadał, spada dalej ze stałą prędkością.',['Siła od spadochronu równoważy ciężar','Wypadkowa = 0','I zasada: ciało zachowuje stan ruchu → stała prędkość, bo już się poruszało'],'Str. 58'],
+['o3','Czy z tego, że wypadkowa sił działających na ciało wynosi zero, wynika, że ciało stoi? Uzasadnij.','Nie. Wypadkowa równa zeru oznacza, że ciało nie zmienia swojego stanu: jeśli stało – stoi dalej, jeśli się poruszało – porusza się ruchem jednostajnym prostoliniowym. Decyduje stan ruchu tuż przed zrównoważeniem się sił. Przykład: samochód jadący ze stałą prędkością, gdy napęd równoważy opór.',['Odpowiedź: nie','Może spoczywać albo poruszać się ruchem jednostajnym prostoliniowym','Decyduje stan ruchu przed zrównoważeniem sił + przykład']],
+['o4','Żaglówka płynie po jeziorze ze stałą prędkością. Wymień działające na nią siły i wskaż, które się równoważą.','Działają cztery siły: ciężar F<sub>g</sub> (w dół), wypór F<sub>wyp</sub> (w górę), siła napędzająca F<sub>nap</sub> (w kierunku ruchu) i opór F<sub>op</sub> (przeciwnie do ruchu). Prędkość jest stała, więc z I zasady wypadkowa = 0: w pionie F<sub>wyp</sub> = F<sub>g</sub>, w poziomie F<sub>nap</sub> = F<sub>op</sub>.',['4 siły: ciężar, wypór, napęd, opór','Pion: wypór = ciężar','Poziom: napęd = opór','Uzasadnienie: stała prędkość → I zasada → wypadkowa 0'],'Str. 59'],
+['o5','Jabłko leży na wadze. Wskaż siły, które się równoważą, oraz parę sił z III zasady. Wyjaśnij różnicę.','Na jabłko działają ciężar F<sub>g</sub> (w dół) i nacisk wagi −F<sub>n</sub> (w górę). Jabłko spoczywa, więc z I zasady te siły się równoważą. Parę z III zasady tworzą: siła, z jaką jabłko naciska na wagę (F<sub>n</sub>), i siła, z jaką waga naciska na jabłko (−F<sub>n</sub>). Działają one na różne ciała, więc się nie równoważą.',['Równoważą się: ciężar i nacisk wagi na jabłko','Para z III zasady: jabłko naciska wagę – waga naciska jabłko','Równoważą się siły na jedno ciało; para III zasady to dwa ciała'],'Str. 57'],
+['o6','Opisz, jak dodaje się wektory metodą trójkąta i metodą równoległoboku. Co otrzymamy, dodając u i −u?','Trójkąt: drugi wektor przesuwamy równolegle tak, by jego początek był w końcu pierwszego; wypadkowa łączy początek pierwszego z końcem drugiego. Równoległobok: oba wektory zaczepiamy we wspólnym punkcie i dorysowujemy równoległobok; wypadkowa to przekątna wychodząca ze wspólnego początku. u + (−u) = 0, bo wektory przeciwne się znoszą.',['Metoda trójkąta – poprawny opis','Metoda równoległoboku – poprawny opis','u + (−u) = 0']],
+['o7','Grzesiek ciągnie linę siłą 250 N w lewo, a Małgosia 250 N w prawo. Co się dzieje z liną? Co się zmieni, gdy Małgosia pociągnie siłą 300 N?','Przy 250 N i 250 N wypadkowa sił działających na linę wynosi 0, więc lina pozostaje nieruchoma (I zasada). Przy 300 N wypadkowa = 300 N − 250 N = 50 N w prawo – siły się nie równoważą i lina zacznie się przesuwać w stronę Małgosi.',['Równe siły → wypadkowa 0 → lina w spoczynku','300 N − 250 N = 50 N w prawo','Lina rusza w stronę Małgosi, bo siły się nie równoważą']],
+['o8','Wyjaśnij, dlaczego waga kuchenna na Księżycu pokazałaby inną masę niż na Ziemi, a waga szalkowa – taką samą.','Waga kuchenna mierzy siłę nacisku, a wynik pokazuje w kilogramach, jakby była na Ziemi. Na Księżycu przyciąganie jest słabsze, więc nacisk jest mniejszy i waga pokaże za małą masę. Waga szalkowa porównuje ciężar ciała z ciężarem odważników – obie siły zmieniają się tak samo, więc wynik jest prawidłowy.',['Waga kuchenna mierzy siłę nacisku','Na Księżycu mniejszy ciężar → zły odczyt','Szalkowa porównuje ciężary, które zmieniają się tak samo'],'Str. 58'],
+['o9','Sformułuj trzy zasady dynamiki i do każdej podaj przykład.','I (bezwładności): jeśli siły działające na ciało się równoważą, ciało spoczywa lub porusza się ruchem jednostajnym prostoliniowym – np. spadochroniarz z otwartym spadochronem. II: przyspieszenie jest wprost proporcjonalne do siły wypadkowej i odwrotnie proporcjonalne do masy, F = m · a – np. pusty wózek łatwiej rozpędzić niż pełny. III (akcji i reakcji): jeśli jedno ciało działa na drugie siłą, to drugie działa na pierwsze siłą o tej samej wartości i przeciwnym zwrocie, a siły te działają na różne ciała – np. kajakarz pcha wodę, a woda pcha kajak.',['I zasada + przykład','II zasada, F = m · a + przykład','III zasada (dwa różne ciała) + przykład']]]
+}};
+
+/* ======================= POSTĘP ======================= */
+const LS='nauka-postep-v1';
+const blank=()=>({v:1,updated:0,cards:{},q:{},open:{},time:{},log:[]});
+let P=blank();
+try{const s=JSON.parse(localStorage.getItem(LS));if(s&&s.v===1)P=Object.assign(blank(),s)}catch(e){}
+let db=null,docRef=null,remoteReady=false,rt=null,busy=false,again=false,syncMsg='Postęp zapisuje się na tym urządzeniu.';
+function saveLocal(){P.updated=Date.now();try{localStorage.setItem(LS,JSON.stringify(P))}catch(e){}}
+function save(){saveLocal();if(remoteReady&&!rt)rt=setTimeout(()=>{rt=null;pushRemote()},20000)}
+function pushRemote(){if(!remoteReady)return;if(busy){again=true;return}busy=true;docRef.set(JSON.parse(JSON.stringify(P))).catch(()=>{}).finally(()=>{busy=false;if(again){again=false;pushRemote()}})}
+async function initRemote(){
+ let n=0;while(!(window.claude&&window.claude.use)&&n<20){await new Promise(r=>setTimeout(r,250));n++}
+ if(!(window.claude&&window.claude.use))return;
+ try{const d=await window.claude.use('db');const u=await window.claude.use('user');if(!d||!u)return;
+  const id=await u.id();if(!id)return;db=d;docRef=db.collection('data/users/'+id).doc('postep');
+  const snap=await Promise.race([docRef.get(),new Promise((_,r)=>setTimeout(()=>r(new Error('t')),10000))]);
+  let rUpd=0;if(snap.exists){const r=snap.data();rUpd=r.updated||0;if(rUpd>P.updated){P=Object.assign(blank(),JSON.parse(JSON.stringify(r)));try{localStorage.setItem(LS,JSON.stringify(P))}catch(e){}if(!busyUI())render()}}
+  remoteReady=true;syncMsg='Postęp zapisuje się na Twoim koncie Claude – zobaczysz go też na innym urządzeniu.';
+  if(P.updated>rUpd)pushRemote();const el=document.getElementById('sync');if(el)el.textContent=syncMsg;
+ }catch(e){}
+}
+const busyUI=()=>!!(TS&&!TS.done)||document.activeElement&&document.activeElement.tagName==='TEXTAREA';
+
+/* czas nauki */
+const dk=d=>{d=new Date(d);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+let cur=null,lastAct=Date.now(),tickN=0;
+['pointerdown','keydown','scroll','input'].forEach(ev=>addEventListener(ev,()=>{lastAct=Date.now()},{passive:true}));
+function startSession(key){cur={key,sec:0,start:Date.now()}}
+function stopSession(){if(cur&&cur.sec>=15){P.log.push({d:cur.start,t:cur.key,k:'czas',s:cur.sec});if(P.log.length>500)P.log=P.log.slice(-500);save()}cur=null}
+setInterval(()=>{if(cur&&!document.hidden&&Date.now()-lastAct<120000){cur.sec++;const T=P.time[cur.key]||(P.time[cur.key]={});const k=dk(Date.now());T[k]=(T[k]||0)+1;if(++tickN%15===0)save();const t=document.getElementById('tnow');if(t)t.textContent=fmt(cur.sec)}},1000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){const k=cur&&cur.key;stopSession();if(k)cur={key:k,sec:0,start:Date.now(),paused:true};saveLocal();pushRemote()}else if(cur&&cur.paused){cur.paused=false;cur.start=Date.now()}});
+const fmt=s=>{s=Math.round(s);if(s<60)return s+' s';const m=Math.round(s/60);return m<60?m+' min':Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')+' min'};
+const sumT=key=>Object.values(P.time[key]||{}).reduce((a,b)=>a+b,0);
+const lastDay=key=>{const ks=Object.keys(P.time[key]||{}).sort();return ks.length?ks[ks.length-1]:null};
+const dayName=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('pl-PL',{weekday:'long',day:'numeric',month:'long'})};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pid=(t,x)=>t+':'+x;
+function mastery(tid){const T=TOPICS[tid];
+ const q=T.quiz.filter(x=>(P.q[pid(tid,x[0])]||{}).lastOk).length/T.quiz.length;
+ const c=T.cards.filter(x=>(P.cards[pid(tid,x[0])]||{}).st==='ok').length/T.cards.length;
+ const o=T.open.reduce((s,x)=>s+((P.open[pid(tid,x[0])]||{}).sc||0),0)/T.open.length;
+ return Math.round((q*.5+c*.25+o*.25)*100)}
+function dayTotals(){const m={};for(const k in P.time)for(const d in P.time[k])m[d]=(m[d]||0)+P.time[k][d];return m}
+function streak(){const m=dayTotals();let n=0,d=new Date();if(!(m[dk(d)]>=60))d.setDate(d.getDate()-1);while(m[dk(d)]>=60){n++;d.setDate(d.getDate()-1)}return n}
+function logRes(key,k,txt){P.log.push({d:Date.now(),t:key,k,txt});if(P.log.length>500)P.log=P.log.slice(-500);save()}
+const keyName=k=>TOPICS[k]?TOPICS[k].code+' '+TOPICS[k].title:(k.startsWith('kartkowka-')?'Kartkówka próbna – '+(SUBJ[k.slice(10)]||{}).name:k);
+const SUBJ=Object.fromEntries(SUBJECTS.map(s=>[s.id,s]));
+
+/* ======================= WIDOKI ======================= */
+const app=document.getElementById('app');
+let view={k:'home'},TS=null,FC=null,openShown={},SF='all';
+try{SF=localStorage.getItem('nauka-przedmiot')||'all'}catch(e){}
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function render(){
+ if(view.k==='topic')app.innerHTML=vTopic();else if(view.k==='mix')app.innerHTML=vMix();else if(view.k==='prog')app.innerHTML=vProg();else app.innerHTML=vHome();
+ if(document.getElementById('cF1'))calc();
+}
+function calc(){const g=id=>parseFloat((document.getElementById(id).value||'').replace(',','.'));const a=g('cF1'),b=g('cF2'),k=document.getElementById('cK').value,o=document.getElementById('cOut');
+ if(!(a>=0&&b>=0)){o.textContent='Wpisz dwie liczby – wartości sił w niutonach.';return}
+ const f=x=>String(Math.round(x*100)/100).replace('.',',');let t;
+ if(k==='z')t=`F<sub>w</sub> = ${f(a)} N + ${f(b)} N = <b>${f(a+b)} N</b>, zwrot taki jak obu sił.`;
+ else if(k==='p')t=a===b?`F<sub>w</sub> = ${f(a)} N − ${f(b)} N = <b>0 N</b>. Siły się równoważą, więc ciało nie zmienia swojego ruchu (I zasada).`:`F<sub>w</sub> = ${f(Math.max(a,b))} N − ${f(Math.min(a,b))} N = <b>${f(Math.abs(a-b))} N</b>, zwrot siły ${a>b?'F₁':'F₂'} (większej).`;
+ else t=`F<sub>w</sub> = √(${f(a)}² + ${f(b)}²) = √${f(a*a+b*b)} ≈ <b>${f(Math.sqrt(a*a+b*b))} N</b> (twierdzenie Pitagorasa).`;
+ o.innerHTML=t}
+function vHome(){
+ const today=dayTotals()[dk(Date.now())]||0;const all=Object.values(dayTotals()).reduce((a,b)=>a+b,0);
+ return `<div class="stats"><div class="stat"><b>${fmt(today)}</b><span>dzisiaj</span></div><div class="stat"><b>${fmt(all)}</b><span>łącznie</span></div><div class="stat"><b>${streak()}</b><span>dni z rzędu</span></div></div>`+
+ (SUBJECTS.length>1?`<div class="chips" role="group" aria-label="Przedmiot">${[['all','Wszystkie']].concat(SUBJECTS.map(s=>[s.id,s.name])).map(c=>`<button class="${SF===c[0]?'on':''}" data-act="sf" data-v="${c[0]}">${c[1]}</button>`).join('')}</div>`:'')+
+ SUBJECTS.filter(s=>SF==='all'||SF===s.id||!SUBJ[SF]).map(s=>`<section class="subj"><h2>${s.name}</h2>${s.topics.map(tid=>{const T=TOPICS[tid],m=mastery(tid),ld=lastDay(tid);return `<div class="tcard"><div class="code">${T.code}</div><div><h3>${T.title}</h3><div class="meta">${T.pages} · nauka: ${fmt(sumT(tid))}${ld?' · ostatnio: '+dayName(ld):' · jeszcze nie zaczęty'}</div><div class="bar" aria-label="opanowanie ${m}%"><i style="width:${m}%"></i></div><div class="meta" style="margin-top:4px">Opanowane: <b>${m}%</b></div><div class="row"><a class="btn" href="#${tid}">Ucz się</a></div></div></div>`}).join('')}
+ <div class="tcard"><div class="code" style="background:var(--coral)">✎</div><div><h3>Kartkówka próbna – cały dział</h3><div class="meta">Pytania ze wszystkich tematów, także otwarte. Najpierw te, z którymi był kłopot.</div><div class="row"><a class="btn coral" style="background:var(--coral);border-color:var(--coral)" href="#kartkowka-${s.id}">Rozwiąż</a></div></div></div></section>`).join('')+
+ `<div class="row"><a class="btn ghost" href="#postep">Historia nauki i postęp</a></div><p class="sync" id="sync">${esc(syncMsg)}</p>`;
+}
+function tabsHtml(tab){return `<div class="tabs" role="tablist">${[['learn','Najważniejsze'],['cards','Fiszki'],['test','Test'],['open','Zadania otwarte'],['stat','Postęp']].map(t=>`<button role="tab" class="${tab===t[0]?'on':''}" data-act="tab" data-v="${t[0]}">${t[1]}</button>`).join('')}</div>`}
+function vTopic(){const tid=view.t,T=TOPICS[tid];
+ let h=`<button class="back" data-act="home">← Wszystkie tematy</button><h2>${T.code} ${T.title}</h2><div class="meta">${T.pages} · w tej sesji: <span id="tnow">${fmt(cur?cur.sec:0)}</span></div>`+tabsHtml(view.tab);
+ if(view.tab==='learn')h+=`<div class="tip">${T.tip||'Kartkówka jest z książką, więc liczy się <b>rozumienie</b>: umiesz wyjaśnić „dlaczego” i przewidzieć skutek. Przy każdym punkcie zadaj sobie pytanie: <b>po co to organizmowi?</b>'}</div>`+T.learn.map(s=>`<div class="sec">${s.book?`<span class="book">${s.book}</span>`:''}<h3>${s.h}</h3>${s.body}${s.why?`<div class="why">${s.why}</div>`:''}${s.trap?`<div class="trap"><b>Pułapka:</b> ${s.trap}</div>`:''}</div>`).join('')+`<div class="row"><button data-act="tab" data-v="cards">Dalej: fiszki →</button></div>`;
+ else if(view.tab==='cards')h+=vCards(tid);
+ else if(view.tab==='test')h+=vTest(tid);
+ else if(view.tab==='open')h+=vOpen(tid);
+ else h+=vTStat(tid);
+ return h}
+/* fiszki */
+function fcStart(tid,onlyNo){const T=TOPICS[tid];let c=T.cards.map(x=>({x,s:P.cards[pid(tid,x[0])]}));if(onlyNo)c=c.filter(o=>!o.s||o.s.st!=='ok');
+ const rank=o=>!o.s?1:o.s.st==='no'?0:2;c=shuffle(c).sort((a,b)=>rank(a)-rank(b));FC={tid,list:c.map(o=>o.x),i:0,show:false,ok:0,no:0}}
+function vCards(tid){const T=TOPICS[tid];const known=T.cards.filter(x=>(P.cards[pid(tid,x[0])]||{}).st==='ok').length;
+ if(!FC||FC.tid!==tid)fcStart(tid,false);
+ if(FC.i>=FC.list.length)return `<div class="sec" style="text-align:center"><div class="big">${FC.ok}/${FC.list.length}</div><p>Tyle fiszek oznaczyłaś jako „umiem” w tej rundzie. Wszystkie umiane: ${known}/${T.cards.length}.</p><div class="row" style="justify-content:center"><button data-act="fcagain" data-v="no">Powtórz te, których nie umiem</button><button class="ghost" data-act="fcagain" data-v="all">Wszystkie od nowa</button></div></div>`;
+ const c=FC.list[FC.i];
+ return `<p class="cnt">Fiszka ${FC.i+1} z ${FC.list.length} · umiesz już ${known}/${T.cards.length}</p><div class="flash"><div class="f">${c[1]}</div>${FC.show?`<div class="b">${c[2]}</div>`:'<p class="meta">Powiedz na głos, co to znaczy i po co to organizmowi. Potem sprawdź.</p>'}</div><div class="row" style="justify-content:center">${FC.show?`<button class="coral" data-act="fc" data-v="no">Jeszcze nie</button><button data-act="fc" data-v="ok">Umiem ✓</button>`:`<button data-act="fcshow">Pokaż odpowiedź</button>`}</div>`}
+/* test */
+function pickQuiz(tid,n,onlyWrong){const T=TOPICS[tid];let qs=T.quiz.map(x=>({tid,x,s:P.q[pid(tid,x[0])]}));if(onlyWrong)qs=qs.filter(o=>o.s&&!o.s.lastOk);
+ const pr=o=>(!o.s?2:o.s.lastOk?0:3)+Math.random()*1.5;return qs.map(o=>({o,p:pr(o)})).sort((a,b)=>b.p-a.p).slice(0,n).map(z=>({type:'q',tid,x:z.o.x,ord:shuffle(z.o.x[2].map((_,i)=>i))}))}
+function pickOpen(tid,n){const T=TOPICS[tid];return T.open.map(x=>({x,p:(1-((P.open[pid(tid,x[0])]||{}).sc||0))+Math.random()})).sort((a,b)=>b.p-a.p).slice(0,n).map(z=>({type:'o',tid,x:z.x}))}
+function tsStart(key,items){TS={key,items:shuffle(items),i:0,pick:null,shown:false,score:0,max:0,wrong:[],done:false,ans:''}}
+function vTest(tid){if(!TS||TS.key!==tid){return `<div class="sec"><h3>Test z rozumienia</h3><p>10 pytań. Najpierw te, których jeszcze nie było albo na które odpowiedziałaś źle. Po każdej odpowiedzi zobaczysz wyjaśnienie – przeczytaj je, nawet gdy trafisz.</p><div class="row"><button data-act="tstart" data-v="${tid}">Zacznij test</button>${TOPICS[tid].quiz.some(x=>{const s=P.q[pid(tid,x[0])];return s&&!s.lastOk})?`<button class="ghost" data-act="twrong" data-v="${tid}">Tylko pytania z błędami</button>`:''}</div></div>`}
+ return vRun()}
+function vRun(){const t=TS;
+ if(t.done){const pc=t.max?Math.round(t.score/t.max*100):0;return `<div class="sec" style="text-align:center"><div class="big">${pc}%</div><p>Wynik: ${Math.round(t.score*10)/10} z ${t.max}. ${pc>=85?'Świetnie – rozumiesz ten materiał.':pc>=60?'Dobrze. Przejrzyj wyjaśnienia pytań z błędami.':'Wróć do zakładki „Najważniejsze” i spróbuj jeszcze raz.'}</p></div>${t.wrong.length?`<div class="sec"><h3>Do powtórki</h3><ul class="list">${t.wrong.map(w=>`<li><b>${w.q}</b><br>Poprawnie: ${w.a}<br><span class="meta">${w.e}</span></li>`).join('')}</ul></div>`:''}<div class="row"><button data-act="tagain">Nowy test</button><button class="ghost" data-act="home">Wróć do tematów</button></div>`}
+ const it=t.items[t.i];let h=`<p class="cnt">Pytanie ${t.i+1} z ${t.items.length}${TS.key.startsWith('kartkowka-')?' · '+TOPICS[it.tid].code:''}</p>`;
+ if(it.type==='q'){const x=it.x;h+=`<div class="q">${x[1]}</div><div class="opts">${it.ord.map(i=>{let c='opt';if(t.pick!==null){if(i===0)c+=' good';else if(i===t.pick)c+=' wrong'}return `<button class="${c}" data-act="pick" data-v="${i}" ${t.pick!==null?'disabled style="opacity:1"':''}>${x[2][i]}</button>`}).join('')}</div>`;
+  if(t.pick!==null)h+=`<div class="fb ${t.pick===0?'good':'wrong'}"><b>${t.pick===0?'Dobrze!':'Nie tym razem.'}</b> ${x[3]}</div><div class="row"><button data-act="next">${t.i+1<t.items.length?'Dalej →':'Zobacz wynik'}</button></div>`}
+ else{const x=it.x;h+=`<div class="q">${x[1]}</div>${x[4]?`<p class="meta">${x[4]}</p>`:''}<textarea id="ans" placeholder="Napisz odpowiedź własnymi słowami. Możesz korzystać z książki.">${esc(t.ans)}</textarea>`;
+  if(!t.shown)h+=`<div class="row"><button data-act="reveal">Porównaj z wzorem</button></div>`;
+  else h+=`<div class="model"><b>Wzorcowa odpowiedź:</b> ${x[2]}</div><div class="sec pts" style="margin-top:12px"><h3>Zaznacz, co masz w swojej odpowiedzi</h3>${x[3].map((p,i)=>`<label><input type="checkbox" data-pt="${i}"> <span>${p}</span></label>`).join('')}</div><div class="row"><button data-act="onext">${t.i+1<t.items.length?'Oceń i dalej →':'Oceń i zobacz wynik'}</button></div>`}
+ return h}
+/* zadania otwarte (lista) */
+function vOpen(tid){const T=TOPICS[tid];
+ return `<div class="tip">${T.otip||'<b>Schemat dobrej odpowiedzi:</b> 1) nazwij pojęcie lub właściwość, 2) wyjaśnij mechanizm – <i>dlaczego</i>, 3) podaj skutek dla organizmu i przykład. Pisz pełnymi zdaniami ze słowami „bo”, „dlatego”, „dzięki temu”.'}</div>`+
+ T.open.map(x=>{const id=pid(tid,x[0]),s=P.open[id]||{},sh=openShown[id];return `<div class="sec"><h3>${x[1]}</h3><p class="meta">${x[4]?x[4]+' · ':''}${s.last?`ostatnia ocena: <span class="pill ${s.sc>=.75?'ok':'no'}">${Math.round(s.sc*100)}%</span>`:'<span class="pill nn">jeszcze nie</span>'}</p><textarea data-draft="${id}" placeholder="Twoja odpowiedź…">${esc(s.ans||'')}</textarea>${sh?`<div class="model"><b>Wzorcowa odpowiedź:</b> ${x[2]}</div><div class="pts" data-pts="${id}">${x[3].map((p,i)=>`<label><input type="checkbox" data-pt="${i}"> <span>${p}</span></label>`).join('')}</div><div class="row"><button data-act="osave" data-v="${x[0]}">Zapisz ocenę</button></div>`:`<div class="row"><button class="ghost" data-act="oshow" data-v="${id}">Porównaj z wzorem</button></div>`}</div>`}).join('')}
+/* postęp tematu */
+function vTStat(tid){const T=TOPICS[tid];const st=x=>P.q[pid(tid,x[0])];
+ const ok=T.quiz.filter(x=>(st(x)||{}).lastOk).length,bad=T.quiz.filter(x=>st(x)&&!st(x).lastOk).length;
+ const days=Object.entries(P.time[tid]||{}).sort((a,b)=>b[0]<a[0]?-1:1);
+ return `<div class="stats"><div class="stat"><b>${mastery(tid)}%</b><span>opanowane</span></div><div class="stat"><b>${fmt(sumT(tid))}</b><span>czas nauki</span></div><div class="stat"><b>${ok}/${T.quiz.length}</b><span>pytań dobrze</span></div></div>
+ <div class="sec"><h3>Kiedy się uczyłaś</h3>${days.length?`<table><thead><tr><th>Dzień</th><th style="text-align:right">Czas</th></tr></thead><tbody>${days.map(d=>`<tr><td>${dayName(d[0])}</td><td style="text-align:right">${fmt(d[1])}</td></tr>`).join('')}</tbody></table>`:'<p>Jeszcze nic – czas liczy się sam, gdy ta strona jest otwarta i coś na niej robisz.</p>'}</div>
+ <div class="sec"><h3>Pytania testowe</h3><p class="meta">${ok} dobrze · ${bad} do poprawy · ${T.quiz.length-ok-bad} jeszcze nie było</p><ul class="list">${T.quiz.map(x=>{const s=st(x);return `<li><span class="pill ${!s?'nn':s.lastOk?'ok':'no'}">${!s?'—':s.lastOk?'✓':'✗'}</span> ${x[1]}${s?` <span class="meta">(${s.ok}✓ ${s.no}✗)</span>`:''}</li>`}).join('')}</ul></div>`}
+/* kartkówka mieszana */
+function vMix(){const s=SUBJ[view.s];const key='kartkowka-'+s.id;
+ if(!TS||TS.key!==key)return `<button class="back" data-act="home">← Wszystkie tematy</button><h2>Kartkówka próbna – ${s.name}</h2><div class="sec" style="margin-top:14px"><p>12 pytań: po 5 testowych i 1 otwartym z każdego tematu. Tak jak na prawdziwej kartkówce możesz zaglądać do książki – ale najpierw spróbuj sama.</p><div class="row"><button class="coral" data-act="mstart">Zacznij</button></div></div>`;
+ return `<button class="back" data-act="home">← Wszystkie tematy</button><h2>Kartkówka próbna – ${s.name}</h2><div class="meta" style="margin-bottom:14px">w tej sesji: <span id="tnow">${fmt(cur?cur.sec:0)}</span></div>`+vRun()}
+/* historia */
+function vProg(){const byDay={};for(const l of P.log){const k=dk(l.d);(byDay[k]=byDay[k]||[]).push(l)}
+ const tot=dayTotals();const days=[...new Set([...Object.keys(tot),...Object.keys(byDay)])].sort().reverse();
+ return `<button class="back" data-act="home">← Wszystkie tematy</button><h2>Historia nauki</h2><div class="row" style="margin:12px 0 18px"><button class="ghost" data-act="copy">Kopiuj podsumowanie</button><span class="meta" id="copied"></span></div>`+
+ (days.length?days.map(d=>{const per=Object.keys(P.time).filter(k=>P.time[k][d]).map(k=>`${keyName(k)}: <b>${fmt(P.time[k][d])}</b>`);const ev=(byDay[d]||[]).filter(l=>l.k!=='czas');const ses=(byDay[d]||[]).filter(l=>l.k==='czas');
+ return `<div class="day sec"><h3>${dayName(d)} · ${fmt(tot[d]||0)}</h3>${per.length?`<p>${per.join('<br>')}</p>`:''}${ses.length?`<p class="meta">Sesje: ${ses.map(l=>new Date(l.d).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})+' ('+fmt(l.s)+', '+esc(keyName(l.t))+')').join(' · ')}</p>`:''}${ev.length?`<ul class="list">${ev.map(l=>`<li>${new Date(l.d).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})} · ${esc(keyName(l.t))} – ${esc(l.txt)}</li>`).join('')}</ul>`:''}</div>`}).join(''):'<p>Na razie pusto. Zacznij od dowolnego tematu.</p>')}
+function summary(){const lines=['Postęp nauki – stan na '+new Date().toLocaleString('pl-PL')];
+ for(const s of SUBJECTS){lines.push('',s.name);for(const tid of s.topics){const T=TOPICS[tid];lines.push(`${T.code} ${T.title}: opanowane ${mastery(tid)}%, czas ${fmt(sumT(tid))}, ostatnio ${lastDay(tid)||'—'}`)}}
+ lines.push('','Ostatnie wyniki:');P.log.filter(l=>l.k!=='czas').slice(-15).forEach(l=>lines.push(`${dk(l.d)} ${keyName(l.t)} – ${l.txt}`));return lines.join('\n')}
+
+/* ======================= ZDARZENIA ======================= */
+function route(){const h=location.hash.slice(1);stopSession();
+ if(TOPICS[h]){view={k:'topic',t:h,tab:'learn'};startSession(h)}
+ else if(h.startsWith('kartkowka-')&&SUBJ[h.slice(10)]){view={k:'mix',s:h.slice(10)};startSession(h)}
+ else if(h==='postep')view={k:'prog'};else view={k:'home'};
+ TS=null;FC=null;openShown={};render();window.scrollTo(0,0)}
+addEventListener('hashchange',route);
+function finishTest(){TS.done=true;const pc=TS.max?Math.round(TS.score/TS.max*100):0;logRes(TS.key,'test',`${TS.key.startsWith('kartkowka-')?'Kartkówka próbna':'Test'}: ${Math.round(TS.score*10)/10}/${TS.max} (${pc}%)`)}
+app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,v=b.dataset.v;
+ if(a==='home'){location.hash='';return}
+ if(a==='sf'){SF=v;try{localStorage.setItem('nauka-przedmiot',v)}catch(e){}render();return}
+ if(a==='tab'){view.tab=v;TS=null;render();window.scrollTo(0,0);return}
+ if(a==='fcshow'){FC.show=true;render();return}
+ if(a==='fc'){const c=FC.list[FC.i],id=pid(FC.tid,c[0]);const s=P.cards[id]||{n:0};P.cards[id]={st:v,n:s.n+1,last:Date.now()};if(v==='ok')FC.ok++;else FC.no++;FC.i++;FC.show=false;
+  if(FC.i>=FC.list.length)logRes(FC.tid,'fiszki',`Fiszki: umiem ${FC.ok}/${FC.list.length}`);else save();render();return}
+ if(a==='fcagain'){fcStart(view.t,v==='no');if(!FC.list.length)fcStart(view.t,false);render();return}
+ if(a==='tstart'){tsStart(v,pickQuiz(v,10));render();return}
+ if(a==='twrong'){tsStart(v,pickQuiz(v,10,true));render();return}
+ if(a==='tagain'){if(TS.key.startsWith('kartkowka-')){TS=null}else tsStart(TS.key,pickQuiz(TS.key,10));render();window.scrollTo(0,0);return}
+ if(a==='mstart'){const s=SUBJ[view.s];let it=[];for(const tid of s.topics){it=it.concat(pickQuiz(tid,5),pickOpen(tid,1))}tsStart('kartkowka-'+s.id,it);render();return}
+ if(a==='pick'&&TS&&TS.pick===null){const it=TS.items[TS.i],i=+v,id=pid(it.tid,it.x[0]);TS.pick=i;const s=P.q[id]||{ok:0,no:0};const good=i===0;P.q[id]={ok:s.ok+(good?1:0),no:s.no+(good?0:1),last:Date.now(),lastOk:good};TS.max++;if(good)TS.score++;else TS.wrong.push({q:it.x[1],a:it.x[2][0],e:it.x[3]});save();render();return}
+ if(a==='next'){TS.i++;TS.pick=null;if(TS.i>=TS.items.length)finishTest();render();window.scrollTo(0,0);return}
+ if(a==='reveal'){const ta=document.getElementById('ans');TS.ans=ta?ta.value:'';TS.shown=true;render();return}
+ if(a==='onext'){const it=TS.items[TS.i],boxes=[...app.querySelectorAll('.pts input')];const sc=boxes.length?boxes.filter(x=>x.checked).length/boxes.length:0;const id=pid(it.tid,it.x[0]);const ta=document.getElementById('ans');P.open[id]={sc,last:Date.now(),ans:ta?ta.value:TS.ans};TS.max++;TS.score+=sc;if(sc<.75)TS.wrong.push({q:it.x[1],a:it.x[2],e:'Twoja samoocena: '+Math.round(sc*100)+'%'});TS.i++;TS.shown=false;TS.ans='';TS.pick=null;if(TS.i>=TS.items.length)finishTest();else save();render();window.scrollTo(0,0);return}
+ if(a==='oshow'){openShown[v]=true;render();return}
+ if(a==='osave'){const tid=view.t,id=pid(tid,v);const box=[...app.querySelectorAll(`[data-pts="${id}"] input`)];const sc=box.length?box.filter(x=>x.checked).length/box.length:0;const ta=app.querySelector(`[data-draft="${id}"]`);P.open[id]={sc,last:Date.now(),ans:ta?ta.value:''};openShown[id]=false;const q=TOPICS[tid].open.find(x=>x[0]===v);logRes(tid,'zadanie',`Zadanie otwarte (${Math.round(sc*100)}%): ${q[1].slice(0,60)}…`);render();return}
+ if(a==='copy'){const t=summary();const el=document.getElementById('copied');try{navigator.clipboard.writeText(t).then(()=>{el.textContent='Skopiowano.'},()=>{el.textContent='Nie udało się skopiować.'})}catch(err){el.textContent='Nie udało się skopiować.'}return}
+});
+let dT=null;
+app.addEventListener('change',e=>{if(e.target.closest('.calc'))calc()});
+app.addEventListener('input',e=>{if(e.target.closest('.calc')){calc();return}const ta=e.target.closest('[data-draft]');if(!ta)return;const id=ta.dataset.draft;const s=P.open[id]||{sc:0};P.open[id]=Object.assign({},s,{ans:ta.value});clearTimeout(dT);dT=setTimeout(save,1500)});
+route();
+initRemote();
+}
+</script>
+</body>
+</html>
