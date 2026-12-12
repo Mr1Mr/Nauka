@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Moja nauka</title>
-<meta name="claude:search" content="Strona do nauki przed kartkówkami: najważniejsze fakty z każdego tematu, fiszki, testy wyboru na zrozumienie i zadania otwarte z wzorcowymi odpowiedziami. Zapamiętuje postęp, poprawne odpowiedzi oraz czas nauki w poszczególne dni. Działy: biologia (skład chemiczny organizmów, znaczenie wody) i fizyka (siły, zasady dynamiki, siła wypadkowa) z kalkulatorem siły wypadkowej. Przypomina zeszyt ćwiczeń połączony z aplikacją do fiszek.">
+<meta name="claude:search" content="Strona do nauki przed kartkówkami: najważniejsze fakty z każdego tematu, fiszki, testy wyboru na zrozumienie i zadania otwarte z wzorcowymi odpowiedziami. Zapamiętuje postęp, poprawne odpowiedzi oraz czas nauki w poszczególne dni. Działy: angielski (czasowniki nieregularne z wymową, test pisemny i fiszki ustne), biologia (skład chemiczny organizmów, znaczenie wody) i fizyka (siły, zasady dynamiki, siła wypadkowa) z kalkulatorem siły wypadkowej. Przypomina zeszyt ćwiczeń połączony z aplikacją do fiszek.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@500;600&display=swap" rel="stylesheet">
 <style>
@@ -94,6 +94,15 @@ textarea{width:100%;min-height:130px;font:17px/1.5 "Atkinson Hyperlegible",sans-
 @media(max-width:600px){.tiles .el:nth-child(n+5){display:none}.stats{gap:6px}.stat{padding:10px}.tcard{grid-template-columns:minmax(0,1fr)}.code{width:50px;height:50px;font-size:18px}.hb{grid-template-columns:6.5em minmax(0,1fr) 3em}
 table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:no-preference){.fb,.model,.flash .b{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+.spk{min-height:40px;padding:4px 10px;background:transparent;color:var(--teal);border-color:var(--line);font-size:18px;vertical-align:middle}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:6px}
+.vin{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+.vin input,.vsent input{font:19px 'Atkinson Hyperlegible',sans-serif;min-height:50px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+.vin input:focus-visible,.vsent input:focus-visible{outline:3px solid var(--coral);outline-offset:1px}
+.vin.good input,.vsent input.good{border-color:var(--ok);background:var(--okbg)}.vin.wrong input,.vsent input.wrong{border-color:var(--bad);background:var(--badbg)}
+.vsent{font-size:20px;line-height:2.3;margin-bottom:6px}.vsent input{width:9em;display:inline-block;min-height:44px;padding:4px 10px}
+.vforms{font:600 24px Lexend,sans-serif}
+.vtab td.vact{white-space:nowrap}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -111,7 +120,8 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 const SUBJECTS=[
  {id:'bio',name:'Biologia',topics:['bio-2-1','bio-2-2']},
  {id:'fiz',name:'Fizyka',topics:['fiz-5','fiz-6']},
- {id:'geo',name:'Geografia',topics:['geo-1','geo-2','geo-3','geo-4','geo-5','geo-6'],mock:{name:'Sprawdzian próbny',q:3,o:4}}
+ {id:'geo',name:'Geografia',topics:['geo-1','geo-2','geo-3','geo-4','geo-5','geo-6'],mock:{name:'Sprawdzian próbny',q:3,o:4}},
+ {id:'ang',name:'Angielski',topics:['ang-1','ang-2','ang-3','ang-4','ang-5','ang-6'],verbs:true,mock:{name:'Sprawdzian pisemny i ustny'},mockDesc:'Wybierz części, które obowiązują, i rozwiąż test pisemny albo przećwicz odpowiedź ustną.'}
 ];
 const MOL=`<svg class="mol" viewBox="0 0 300 170" role="img" aria-label="Cząsteczka wody: tlen z ładunkiem cząstkowym ujemnym, dwa wodory z dodatnim, wiązanie wodorowe z sąsiednią cząsteczką">
 <line x1="95" y1="75" x2="55" y2="122" stroke="#8aa" stroke-width="8"/><line x1="95" y1="75" x2="138" y2="122" stroke="#8aa" stroke-width="8"/>
@@ -849,7 +859,7 @@ open:[
 
 /* ======================= POSTĘP ======================= */
 const LS='nauka-postep-v1';
-const blank=()=>({v:1,updated:0,cards:{},q:{},open:{},time:{},log:[]});
+const blank=()=>({v:1,updated:0,cards:{},q:{},open:{},time:{},log:[],vb:{}});
 let P=blank();
 try{const s=JSON.parse(localStorage.getItem(LS));if(s&&s.v===1)P=Object.assign(blank(),s)}catch(e){}
 let db=null,docRef=null,remoteReady=false,rt=null,busy=false,again=false,syncMsg='Postęp zapisuje się na tym urządzeniu.';
@@ -883,7 +893,7 @@ const lastDay=key=>{const ks=Object.keys(P.time[key]||{}).sort();return ks.lengt
 const dayName=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('pl-PL',{weekday:'long',day:'numeric',month:'long'})};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pid=(t,x)=>t+':'+x;
-function mastery(tid){const T=TOPICS[tid];
+function mastery(tid){const T=TOPICS[tid];if(T.verbs)return vMastery(tid);
  const q=T.quiz.filter(x=>(P.q[pid(tid,x[0])]||{}).lastOk).length/T.quiz.length;
  const c=T.cards.filter(x=>(P.cards[pid(tid,x[0])]||{}).st==='ok').length/T.cards.length;
  const o=T.open.reduce((s,x)=>s+((P.open[pid(tid,x[0])]||{}).sc||0),0)/T.open.length;
@@ -932,11 +942,11 @@ function vHome(){
  return `<div class="stats"><div class="stat"><b>${fmt(today)}</b><span>dzisiaj</span></div><div class="stat"><b>${fmt(all)}</b><span>łącznie</span></div><div class="stat"><b>${streak()}</b><span>dni z rzędu</span></div></div>`+
  (SUBJECTS.length>1?`<div class="chips" role="group" aria-label="Przedmiot">${[['all','Wszystkie']].concat(SUBJECTS.map(s=>[s.id,s.name])).map(c=>`<button class="${SF===c[0]?'on':''}" data-act="sf" data-v="${c[0]}">${c[1]}</button>`).join('')}</div>`:'')+
  SUBJECTS.filter(s=>SF==='all'||SF===s.id||!SUBJ[SF]).map(s=>`<section class="subj"><h2>${s.name}</h2>${s.topics.map(tid=>{const T=TOPICS[tid],m=mastery(tid),ld=lastDay(tid);return `<div class="tcard"><div class="code">${T.code}</div><div><h3>${T.title}</h3><div class="meta">${T.pages} · nauka: ${fmt(sumT(tid))}${ld?' · ostatnio: '+dayName(ld):' · jeszcze nie zaczęty'}</div><div class="bar" aria-label="opanowanie ${m}%"><i style="width:${m}%"></i></div><div class="meta" style="margin-top:4px">Opanowane: <b>${m}%</b></div><div class="row"><a class="btn" href="#${tid}">Ucz się</a></div></div></div>`}).join('')}
- <div class="tcard"><div class="code" style="background:var(--coral)">✎</div><div><h3>${mockName(s)} – cały dział</h3><div class="meta">Pytania ze wszystkich tematów, także otwarte. Najpierw te, z którymi był kłopot.</div><div class="row"><a class="btn coral" style="background:var(--coral);border-color:var(--coral)" href="#kartkowka-${s.id}">Rozwiąż</a></div></div></div></section>`).join('')+
+ <div class="tcard"><div class="code" style="background:var(--coral)">✎</div><div><h3>${mockName(s)} – cały dział</h3><div class="meta">${s.mockDesc||'Pytania ze wszystkich tematów, także otwarte. Najpierw te, z którymi był kłopot.'}</div><div class="row"><a class="btn coral" style="background:var(--coral);border-color:var(--coral)" href="#kartkowka-${s.id}">Rozwiąż</a></div></div></div></section>`).join('')+
  `<div class="row"><a class="btn ghost" href="#postep">Historia nauki i postęp</a></div><p class="sync" id="sync">${esc(syncMsg)}</p>`;
 }
 function tabsHtml(tab){return `<div class="tabs" role="tablist">${[['learn','Najważniejsze'],['cards','Fiszki'],['test','Test'],['open','Zadania otwarte'],['stat','Postęp']].map(t=>`<button role="tab" class="${tab===t[0]?'on':''}" data-act="tab" data-v="${t[0]}">${t[1]}</button>`).join('')}</div>`}
-function vTopic(){const tid=view.t,T=TOPICS[tid];
+function vTopic(){const tid=view.t,T=TOPICS[tid];if(T.verbs)return vVerbTopic(tid);
  let h=`<button class="back" data-act="home">← Wszystkie tematy</button><h2>${T.code} ${T.title}</h2><div class="meta">${T.pages} · w tej sesji: <span id="tnow">${fmt(cur?cur.sec:0)}</span></div>`+tabsHtml(view.tab);
  if(view.tab==='learn')h+=`<div class="tip">${T.tip||'Kartkówka jest z książką, więc liczy się <b>rozumienie</b>: umiesz wyjaśnić „dlaczego” i przewidzieć skutek. Przy każdym punkcie zadaj sobie pytanie: <b>po co to organizmowi?</b>'}</div>`+T.learn.map(s=>`<div class="sec">${s.book?`<span class="book">${s.book}</span>`:''}<h3>${s.h}</h3>${s.body}${s.why?`<div class="why">${s.why}</div>`:''}${s.trap?`<div class="trap"><b>Pułapka:</b> ${s.trap}</div>`:''}</div>`).join('')+`<div class="row"><button data-act="tab" data-v="cards">Dalej: fiszki →</button></div>`;
  else if(view.tab==='cards')h+=vCards(tid);
@@ -981,7 +991,7 @@ function vTStat(tid){const T=TOPICS[tid];const st=x=>P.q[pid(tid,x[0])];
  <div class="sec"><h3>Pytania testowe</h3><p class="meta">${ok} dobrze · ${bad} do poprawy · ${T.quiz.length-ok-bad} jeszcze nie było</p><ul class="list">${T.quiz.map(x=>{const s=st(x);return `<li><span class="pill ${!s?'nn':s.lastOk?'ok':'no'}">${!s?'—':s.lastOk?'✓':'✗'}</span> ${x[1]}${s?` <span class="meta">(${s.ok}✓ ${s.no}✗)</span>`:''}</li>`}).join('')}</ul></div>`}
 /* kartkówka mieszana */
 function mixDesc(s){const n=s.topics.length;if(!s.mock)return `${n*6} pytań: po 5 testowych i 1 otwartym z każdego tematu.`;return `${n*s.mock.q+Math.min(s.mock.o,n)} pytań: po ${s.mock.q} testowe z każdego z ${n} tematów i ${Math.min(s.mock.o,n)} zadania otwarte z różnych tematów.`}
-function vMix(){const s=SUBJ[view.s];const key='kartkowka-'+s.id;
+function vMix(){const s=SUBJ[view.s];if(s.verbs)return vVerbMix(s);const key='kartkowka-'+s.id;
  if(!TS||TS.key!==key)return `<button class="back" data-act="home">← Wszystkie tematy</button><h2>${mockName(s)} – ${s.name}</h2><div class="sec" style="margin-top:14px"><p>${mixDesc(s)} Tak jak w szkole możesz zaglądać do książki – ale najpierw spróbuj sama.</p><div class="row"><button class="coral" data-act="mstart">Zacznij</button></div></div>`;
  return `<button class="back" data-act="home">← Wszystkie tematy</button><h2>${mockName(s)} – ${s.name}</h2><div class="meta" style="margin-bottom:14px">w tej sesji: <span id="tnow">${fmt(cur?cur.sec:0)}</span></div>`+vRun()}
 /* historia */
@@ -994,12 +1004,306 @@ function summary(){const lines=['Postęp nauki – stan na '+new Date().toLocale
  for(const s of SUBJECTS){lines.push('',s.name);for(const tid of s.topics){const T=TOPICS[tid];lines.push(`${T.code} ${T.title}: opanowane ${mastery(tid)}%, czas ${fmt(sumT(tid))}, ostatnio ${lastDay(tid)||'—'}`)}}
  lines.push('','Ostatnie wyniki:');P.log.filter(l=>l.k!=='czas').slice(-15).forEach(l=>lines.push(`${dk(l.d)} ${keyName(l.t)} – ${l.txt}`));return lines.join('\n')}
 
+/* ======================= ANGIELSKI: CZASOWNIKI NIEREGULARNE =======================
+   Źródło: tabela „Irregular verbs”, str. 151. Format wiersza:
+   bezokolicznik|past simple|past participle|znaczenie|zdanie z ___ (bezokolicznik)|p albo pp (która forma w zdaniu)|uwaga
+   Warianty form rozdziela „/”. Id czasownika = bezokolicznik (NIE zmieniać – na nim trzyma się postęp). */
+const VRAW=`arise|arose|arisen|powstać, pojawić się|A serious problem ___ (arise) during the meeting yesterday.|p|Nie myl z rise – rose – risen (wznosić się, wschodzić).
+awake|awoke|awoken|ocknąć się, obudzić się (forma książkowa)|I ___ (awake) at 5 a.m. because of the storm.|p|Na co dzień częściej używa się wake – woke – woken.
+be|was/were|been|być|Have you ever ___ (be) to London?|pp|was – I, he, she, it; were – you, we, they.
+bear|bore|born|rodzić; znosić, dźwigać|I was ___ (bear) in 2012.|pp|I was born… = urodziłam się…
+beat|beat|beaten|bić; pokonać (kogoś)|Our team has never ___ (beat) them before.|pp|3. forma z końcówką -en: beaten.
+become|became|become|stać się, zostać (kimś)|She ___ (become) a doctor ten years ago.|p|
+begin|began|begun|zaczynać (się)|The lesson has already ___ (begin).|pp|Wzór i – a – u: begin – began – begun.
+bend|bent|bent|zginać, schylać się|He ___ (bend) down to pick up the coin.|p|
+bet|bet|bet|zakładać się|I ___ (bet) my brother 10 zlotys that it would rain.|p|
+bind|bound|bound|wiązać|The old books were ___ (bind) in leather.|pp|
+bite|bit|bitten|gryźć|Have you ever been ___ (bite) by a dog?|pp|bitten – dwa t.
+bleed|bled|bled|krwawić|My knee ___ (bleed) after I fell off my bike.|p|
+blow|blew|blown|dmuchać, wiać|The wind has ___ (blow) the leaves off the trees.|pp|
+break|broke|broken|łamać, tłuc, psuć|Who has ___ (break) the window?|pp|
+breed|bred|bred|hodować, rozmnażać (się)|My grandpa ___ (breed) rabbits when he was young.|p|
+bring|brought|brought|przynosić|She ___ (bring) a cake to the party last Saturday.|p|Nie myl brought (przyniósł) z bought (kupił).
+broadcast|broadcast|broadcast|nadawać (w radiu, telewizji)|The match was ___ (broadcast) live on TV.|pp|
+build|built|built|budować|This bridge was ___ (build) in 1900.|pp|
+burn|burned/burnt|burned/burnt|palić (się), parzyć|I ___ (burn) my finger on the hot pan yesterday.|p|Obie formy poprawne: burned i burnt.
+buy|bought|bought|kupować|I have just ___ (buy) a new phone.|pp|Nie myl bought (kupił) z brought (przyniósł).
+cast|cast|cast|rzucać (np. sieć, cień); obsadzać w roli|The fisherman ___ (cast) his net into the sea.|p|
+catch|caught|caught|łapać, złapać|The police ___ (catch) the thief last night.|p|
+choose|chose|chosen|wybierać|Have you ___ (choose) a book for your project?|pp|choose – dwa o, chose i chosen – jedno o.
+cling|clung|clung|przywierać, kurczowo się trzymać|During the storm the child ___ (cling) to his mother's hand.|p|
+come|came|come|przychodzić, przyjeżdżać|They have just ___ (come) back from holiday.|pp|
+cost|cost|cost|kosztować|My new shoes ___ (cost) 200 zlotys last month.|p|
+cut|cut|cut|ciąć, kroić|I have ___ (cut) my finger!|pp|
+deal|dealt|dealt|zajmować się (czymś); rozdawać (karty)|She ___ (deal) with the problem very quickly.|p|dealt – czyt. /delt/.
+dig|dug|dug|kopać (np. dół)|The dog ___ (dig) a hole in the garden yesterday.|p|
+do|did|done|robić (czynność)|Have you ___ (do) your homework yet?|pp|
+draw|drew|drawn|rysować; ciągnąć|Leonardo da Vinci ___ (draw) many sketches of machines.|p|
+dream|dreamed/dreamt|dreamed/dreamt|śnić, marzyć|Last night I ___ (dream) about flying.|p|dreamt – czyt. /dremt/.
+drink|drank|drunk|pić|I have ___ (drink) three glasses of water today.|pp|Wzór i – a – u: drink – drank – drunk.
+drive|drove|driven|prowadzić (samochód), jechać|My dad ___ (drive) us to school this morning.|p|
+eat|ate|eaten|jeść|Have you ever ___ (eat) sushi?|pp|
+feel|felt|felt|czuć (się)|I ___ (feel) tired after the long trip.|p|
+fight|fought|fought|walczyć, bić się|The two armies ___ (fight) for three days.|p|
+find|found|found|znajdować|I can't open the door because I haven't ___ (find) my keys.|pp|
+fit|fit/fitted|fit/fitted|pasować (rozmiarem)|These jeans ___ (fit) me perfectly last year.|p|Obie formy poprawne: fit i fitted.
+flee|fled|fled|uciekać|The people ___ (flee) from the burning building.|p|
+fly|flew|flown|latać, lecieć|Have you ever ___ (fly) in a plane?|pp|
+forbid|forbade|forbidden|zabraniać|Smoking is ___ (forbid) in the school building.|pp|forbidden – dwa d.
+forecast|forecast|forecast|przewidywać, prognozować (np. pogodę)|The weatherman ___ (forecast) rain for yesterday, but it was sunny.|p|
+forget|forgot|forgotten|zapominać|Oh no! I have ___ (forget) my PE kit.|pp|forgotten – dwa t.
+forgive|forgave|forgiven|wybaczać|She ___ (forgive) him for being late.|p|
+freeze|froze|frozen|zamarzać, zamrażać|The lake has ___ (freeze), so we can go skating.|pp|
+get|got|got|dostawać; stawać się; docierać|I ___ (get) a lot of presents for my birthday.|p|W amerykańskim angielskim 3. forma to często gotten.
+give|gave|given|dawać|My aunt has ___ (give) me a beautiful scarf.|pp|
+go|went|gone|iść, jechać|We ___ (go) to the cinema last weekend.|p|
+grow|grew|grown|rosnąć; uprawiać|You have ___ (grow) so much since last summer!|pp|
+hang|hung|hung|wieszać, wisieć|She ___ (hang) the picture on the wall.|p|
+have|had|had|mieć|We ___ (have) pizza for dinner yesterday.|p|
+hear|heard|heard|słyszeć|Have you ___ (hear) the news?|pp|heard – czyt. /hɜːd/.
+hide|hid|hidden|chować (się), ukrywać|The cat ___ (hide) under the bed during the storm.|p|hidden – dwa d.
+hit|hit|hit|uderzać, trafiać|The ball ___ (hit) the window and broke it.|p|
+hold|held|held|trzymać (w ręku); organizować (np. zawody)|The Olympic Games were ___ (hold) in Paris in 2024.|pp|
+hurt|hurt|hurt|ranić, urazić; boleć|I fell and ___ (hurt) my arm.|p|
+keep|kept|kept|trzymać, przechowywać; dotrzymywać|She has ___ (keep) all her old letters.|pp|
+kneel|knelt/kneeled|knelt/kneeled|klękać, klęczeć|He ___ (kneel) down to tie his shoe.|p|k na początku jest nieme: /niːl/.
+knit|knitted|knitted|robić na drutach|Grandma ___ (knit) me a warm sweater for Christmas.|p|
+know|knew|known|wiedzieć, znać|I have ___ (know) her since kindergarten.|pp|k na początku jest nieme.
+lay|laid|laid|kłaść (coś); nakrywać (do stołu)|She ___ (lay) the table for dinner.|p|Pisownia: laid (nie layed). Nie myl z lie – lay – lain (leżeć).
+lead|led|led|prowadzić, przewodzić (np. grupie)|The guide ___ (lead) us through the old town.|p|led – czyt. /led/.
+lean|leant/leaned|leant/leaned|opierać (się), pochylać się|He ___ (lean) against the wall and waited.|p|
+leap|leapt/leaped|leapt/leaped|skakać, podskoczyć|The cat ___ (leap) onto the table.|p|leapt – czyt. /lept/.
+learn|learnt/learned|learnt/learned|uczyć się (czegoś)|I have ___ (learn) a lot of new words this week.|pp|learnt – brytyjskie, learned – amerykańskie; obie poprawne.
+leave|left|left|wyjeżdżać, opuszczać; zostawiać|The train has already ___ (leave).|pp|
+lend|lent|lent|pożyczać (komuś)|I ___ (lend) my friend my bike yesterday.|p|lend = pożyczać komuś; borrow = pożyczać od kogoś (regularny).
+let|let|let|pozwalać|My parents ___ (let) me stay up late on Saturday.|p|
+lie|lay|lain|leżeć|The dog ___ (lie) in the sun all afternoon yesterday.|p|Pułapka: lay to tu 2. forma! Lie = kłamać jest regularne (lied – lied).
+light|lit|lit|zapalać, oświetlać|We ___ (light) the candles on the birthday cake.|p|
+lose|lost|lost|gubić; przegrywać|I have ___ (lose) my keys again!|pp|lose /luːz/ – gubić; loose /luːs/ – luźny.
+make|made|made|robić, wytwarzać (np. ciasto)|Mum ___ (make) pancakes for breakfast this morning.|p|
+mean|meant|meant|znaczyć; mieć na myśli|Sorry, I ___ (mean) to call you, but I forgot.|p|meant – czyt. /ment/.
+meet|met|met|spotykać, poznawać|Have you ___ (meet) my cousin?|pp|
+mistake|mistook|mistaken|pomylić (kogoś z kimś)|I ___ (mistake) him for his twin brother.|p|
+mow|mowed|mown/mowed|kosić (trawę)|Dad has just ___ (mow) the lawn.|pp|Obie 3. formy poprawne: mown i mowed.
+overcome|overcame|overcome|pokonać, przezwyciężyć (trudność)|She ___ (overcome) her fear of water and learned to swim.|p|Odmienia się jak come.
+oversleep|overslept|overslept|zaspać|I ___ (oversleep) and missed the bus.|p|Odmienia się jak sleep.
+pay|paid|paid|płacić|Have you ___ (pay) for the tickets?|pp|Pisownia: paid (nie payed).
+prove|proved|proved/proven|udowadniać|Scientists have ___ (prove) that exercise is good for the brain.|pp|
+put|put|put|kłaść, stawiać (gdzieś)|Where have you ___ (put) my glasses?|pp|
+quit|quit|quit|rzucić (np. pracę), zrezygnować|He ___ (quit) his job last year.|p|
+read|read|read|czytać|I have ___ (read) all the Harry Potter books.|pp|Pisownia ta sama, wymowa różna: /riːd/ – /red/ – /red/. Lektor w telefonie może wymówić wszystkie tak samo.
+rid|rid|rid|uwalniać (od czegoś); get rid of – pozbyć się|We have finally got ___ (rid) of the old sofa.|pp|Najczęściej w zwrocie get rid of – pozbyć się.
+ride|rode|ridden|jeździć (na rowerze, konno)|Have you ever ___ (ride) a horse?|pp|ridden – dwa d.
+ring|rang|rung|dzwonić|The phone ___ (ring) in the middle of the night.|p|Wzór i – a – u: ring – rang – rung.
+rise|rose|risen|wznosić się, rosnąć; wschodzić (o słońcu)|Prices have ___ (rise) a lot this year.|pp|
+run|ran|run|biegać, biec|She ___ (run) 5 kilometres yesterday.|p|
+say|said|said|mówić, powiedzieć (coś)|He ___ (say) goodbye and left.|p|said – czyt. /sed/; pisownia: said (nie sayed).
+see|saw|seen|widzieć|I have never ___ (see) such a beautiful sunset.|pp|
+seek|sought|sought|szukać, poszukiwać|Yesterday many people ___ (seek) shelter from the rain under the bridge.|p|
+sell|sold|sold|sprzedawać|They have ___ (sell) their old car.|pp|
+send|sent|sent|wysyłać|I ___ (send) you an email an hour ago.|p|
+set|set|set|ustawiać, nastawiać; zachodzić (o słońcu)|The sun ___ (set) at 4 p.m. yesterday.|p|
+sew|sewed|sewn/sewed|szyć|She has ___ (sew) a dress for her doll.|pp|sew – czyt. /səʊ/.
+shake|shook|shaken|trząść (się), potrząsać|They ___ (shake) hands and smiled.|p|
+shed|shed|shed|zrzucać (np. liście, sierść); ronić (łzy)|Our dog has ___ (shed) hair all over the sofa.|pp|
+shine|shone|shone|świecić, lśnić|The sun ___ (shine) all day yesterday.|p|
+shoot|shot|shot|strzelać|He ___ (shoot) the ball into the goal.|p|
+show|showed|shown|pokazywać|Has she ___ (show) you her new room?|pp|
+shrink|shrank|shrunk|kurczyć się|My sweater has ___ (shrink) in the wash!|pp|Wzór i – a – u: shrink – shrank – shrunk.
+shut|shut|shut|zamykać|He ___ (shut) the door behind him.|p|
+sing|sang|sung|śpiewać|We ___ (sing) "Happy Birthday" to Grandma.|p|Wzór i – a – u: sing – sang – sung.
+sink|sank|sunk|tonąć, zatapiać|The Titanic ___ (sink) in 1912.|p|Wzór i – a – u: sink – sank – sunk.
+sit|sat|sat|siedzieć, siadać|She ___ (sit) next to me on the bus.|p|
+sleep|slept|slept|spać|I haven't ___ (sleep) well this week.|pp|
+slide|slid|slid|ślizgać się, zsuwać się|The children ___ (slide) down the hill on their sledges.|p|
+smell|smelled/smelt|smelled/smelt|pachnieć; wąchać|The kitchen ___ (smell) of fresh bread.|p|
+speak|spoke|spoken|mówić (językiem), przemawiać|English is ___ (speak) all over the world.|pp|
+speed|sped/speeded|sped/speeded|pędzić|The car ___ (speed) past us.|p|
+spend|spent|spent|spędzać (czas); wydawać (pieniądze)|We ___ (spend) our holidays in the mountains.|p|
+steal|stole|stolen|kraść|Someone has ___ (steal) my bike!|pp|
+stick|stuck|stuck|przyklejać; utknąć|We were ___ (stick) in a traffic jam for an hour.|pp|
+sting|stung|stung|żądlić, kłuć|A bee ___ (sting) me on the arm.|p|
+stink|stank|stunk|śmierdzieć|The old fish ___ (stink) terribly.|p|Wzór i – a – u: stink – stank – stunk.
+strike|struck|struck|uderzać (np. o piorunie); strajkować|The tree was ___ (strike) by lightning.|pp|
+swear|swore|sworn|przysięgać; przeklinać|He ___ (swear) to tell the truth.|p|
+sweep|swept|swept|zamiatać|Have you ___ (sweep) the floor?|pp|
+swell|swelled|swollen/swelled|puchnąć|My ankle has ___ (swell) after the fall.|pp|
+swim|swam|swum|pływać|I ___ (swim) in the sea last summer.|p|Wzór i – a – u: swim – swam – swum.
+swing|swung|swung|huśtać (się), machać|The monkey ___ (swing) from branch to branch.|p|
+take|took|taken|brać, zabierać|I have ___ (take) a lot of photos today.|pp|
+teach|taught|taught|uczyć (kogoś)|Mrs Smith ___ (teach) us English last year.|p|teach – uczyć kogoś; learn – uczyć się.
+tear|tore|torn|drzeć, rozrywać|Oh no, I've ___ (tear) my new jeans!|pp|tear /teə/ – drzeć; tear /tɪə/ – łza.
+tell|told|told|powiedzieć (komuś), opowiadać|She ___ (tell) us a funny story.|p|
+think|thought|thought|myśleć|I ___ (think) about you yesterday.|p|
+throw|threw|thrown|rzucać (np. piłkę)|He ___ (throw) the ball to his dog.|p|
+thrust|thrust|thrust|pchnąć, wepchnąć|She ___ (thrust) the letter into my hand and ran away.|p|
+undergo|underwent|undergone|przechodzić (np. operację, zmiany)|My grandpa has ___ (undergo) a knee operation.|pp|Odmienia się jak go.
+understand|understood|understood|rozumieć|Have you ___ (understand) the task?|pp|Odmienia się jak stand – stood – stood.
+wake|woke|woken|budzić (się)|I ___ (wake) up late this morning.|p|
+wear|wore|worn|nosić (ubranie), mieć na sobie|She ___ (wear) a red dress at the party.|p|
+win|won|won|wygrywać|Our class has ___ (win) the competition!|pp|won – czyt. /wʌn/, jak one.
+wind|wound|wound|nawijać, nakręcać; wić się (o drodze)|He ___ (wind) the rope around the tree.|p|wind /waɪnd/ – nawijać; wind /wɪnd/ – wiatr.
+withdraw|withdrew|withdrawn|wycofać (się); wypłacić (pieniądze)|Dad ___ (withdraw) some money from the cashpoint.|p|Odmienia się jak draw.
+wring|wrung|wrung|wykręcać (np. mokre pranie)|She ___ (wring) out the wet towel.|p|w na początku jest nieme: /rɪŋ/.
+write|wrote|written|pisać|Have you ever ___ (write) a poem?|pp|written – dwa t.`;
+const VERBS={},VORDER=[];
+VRAW.trim().split('\n').forEach(l=>{const c=l.split('|');VERBS[c[0]]={inf:c[0],p:c[1].split('/'),pp:c[2].split('/'),pl:c[3],s:c[4],f:c[5],note:c[6]||''};VORDER.push(c[0])});
+const VPARTS=[['arise','cut'],['deal','go'],['grow','lose'],['make','send'],['set','sting'],['stink','write']];
+VPARTS.forEach(([a,b],i)=>{const list=VORDER.slice(VORDER.indexOf(a),VORDER.indexOf(b)+1);TOPICS['ang-'+(i+1)]={subject:'ang',code:'EN'+(i+1),title:`Czasowniki nieregularne: ${a} – ${b}`,pages:`str. 151 · ${list.length} czasowników`,verbs:list}});
+
+const vf=a=>a.join(', ');
+const vnorm=s=>String(s||'').toLowerCase().replace(/[’`‘]/g,"'").replace(/\s+/g,' ').trim();
+function vOk(typed,allowed){const t=vnorm(typed);if(!t)return false;const parts=t.split(/\s*(?:,|\/|\bor\b|\blub\b)\s*/).filter(Boolean);return parts.length>0&&parts.every(x=>allowed.includes(x))}
+const vw=inf=>(P.vb[inf]||{}).w,vo=inf=>(P.vb[inf]||{}).o;
+function vMastery(tid){const L=TOPICS[tid].verbs;let s=0;for(const v of L)s+=((vw(v)||{}).lastOk?.6:0)+((vo(v)||{}).st==='ok'?.4:0);return Math.round(s/L.length*100)}
+let VT=null,VC=null,VM=null;
+const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let VDIR=lsGet('nauka-ang-kier','pl'),VAUTO=lsGet('nauka-ang-glos','1')==='1',VTYPE=lsGet('nauka-ang-typ','mix');
+let VRANGE;try{VRANGE=JSON.parse(lsGet('nauka-ang-zakres','[1,2,3,4,5,6]'))}catch(e){VRANGE=[1,2,3,4,5,6]}if(!Array.isArray(VRANGE)||!VRANGE.length)VRANGE=[1,2,3,4,5,6];
+
+/* wymowa (syntezator mowy w przeglądarce, na iPadzie działa po dotknięciu przycisku) */
+const canSpeak=()=>'speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined';
+let VOICE=null;function pickVoice(){if(!canSpeak())return;const vs=speechSynthesis.getVoices();VOICE=vs.find(v=>/en[-_]GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null}
+if(canSpeak()){pickVoice();try{speechSynthesis.addEventListener('voiceschanged',pickVoice)}catch(e){}}
+function speak(list){if(!canSpeak())return;speechSynthesis.cancel();(Array.isArray(list)?list:[list]).forEach(t=>{const u=new SpeechSynthesisUtterance(t);u.lang=VOICE?VOICE.lang:'en-GB';if(VOICE)u.voice=VOICE;u.rate=.8;speechSynthesis.speak(u)})}
+const vSay=inf=>{const V=VERBS[inf];return [V.inf,V.p.join(' or '),V.pp.join(' or ')].join(', ')};
+const spk=inf=>canSpeak()?`<button class="spk" data-act="vb-say" data-v="${inf}" aria-label="Posłuchaj: ${inf}" title="Posłuchaj">🔊</button>`:'';
+const vTriple=inf=>{const V=VERBS[inf];return `${V.inf} – ${vf(V.p)} – ${vf(V.pp)}`};
+
+function vPat(V){const a=V.inf,b=V.p[0],c=V.pp[0];if(a===b&&b===c)return 'AAA';if(b===c)return 'ABB';if(a===c)return 'ABA';return 'ABC'}
+const PATN={AAA:['Wszystkie trzy formy takie same','Najłatwiejsze – wystarczy zapamiętać, że się nie zmieniają: cut – cut – cut.'],ABB:['2. i 3. forma takie same','Uczysz się jednej nowej formy: bring – brought – brought.'],ABA:['1. i 3. forma takie same','Zmienia się tylko środek: come – came – come.'],ABC:['Wszystkie trzy formy różne','Najtrudniejsze – ćwicz je najczęściej na głos: begin – began – begun.']};
+const VFAM=[
+['i – a – u','begin – began – begun',['begin','drink','ring','shrink','sing','sink','stink','swim']],
+['-ought / -aught','bring – brought – brought',['bring','buy','fight','seek','think','catch','teach']],
+['-ew – -own','blow – blew – blown',['blow','fly','grow','know','throw','draw','withdraw']],
+['-ore – -orn','wear – wore – worn',['bear','swear','tear','wear']],
+['-oke – -oken','speak – spoke – spoken',['awake','break','speak','wake']],
+['i – o – i…en','write – wrote – written',['arise','rise','drive','ride','write']],
+['-ake – -ook – -aken','take – took – taken',['take','shake','mistake']],
+['-ung (2. i 3. forma)','swing – swung – swung',['cling','hang','sting','swing','wring']],
+['-end → -ent','send – sent – sent',['bend','lend','send','spend']],
+['-ell → -old','sell – sold – sold',['sell','tell']],
+['długie ee → krótkie e','bleed – bled – bled',['bleed','breed','feed','flee','lead','meet','speed','feel','keep','sleep','sweep','oversleep','kneel','deal','mean','leave','leap']],
+['bez zmian','cut – cut – cut',['bet','broadcast','cast','cost','cut','forecast','hit','hurt','let','put','quit','rid','set','shed','shut','thrust']]
+];
+
+/* --- widoki --- */
+function vTabs(tab){return `<div class="tabs" role="tablist">${[['learn','Tabela i grupy'],['oral','Ustnie – fiszki'],['write','Pisemnie – test'],['stat','Postęp']].map(t=>`<button role="tab" class="${tab===t[0]?'on':''}" data-act="tab" data-v="${t[0]}">${t[1]}</button>`).join('')}</div>`}
+function vPills(inf){const w=vw(inf),o=vo(inf);return `<span class="pill ${!w?'nn':w.lastOk?'ok':'no'}" title="pisemnie">pis. ${!w?'—':w.lastOk?'✓':'✗'}</span> <span class="pill ${!o?'nn':o.st==='ok'?'ok':'no'}" title="ustnie">ust. ${!o?'—':o.st==='ok'?'✓':'✗'}</span>`}
+function vVerbTopic(tid){const T=TOPICS[tid];
+ let h=`<button class="back" data-act="home">← Wszystkie tematy</button><h2>${T.title}</h2><div class="meta">${T.pages} · w tej sesji: <span id="tnow">${fmt(cur?cur.sec:0)}</span></div>`+vTabs(view.tab==='cards'?'oral':view.tab==='test'?'write':view.tab);
+ if(view.tab==='oral'||view.tab==='cards')h+=vOral(tid,T.verbs,0);
+ else if(view.tab==='write'||view.tab==='test')h+=vWrite(tid,T.verbs);
+ else if(view.tab==='stat')h+=vVStat(tid);
+ else h+=vLearn(tid);
+ return h}
+function vLearn(tid){const L=TOPICS[tid].verbs;
+ let h=`<div class="tip"><b>Jak się tego uczyć:</b> 1) Przeczytaj każdą trójkę na głos i posłuchaj wymowy (🔊). 2) Ucz się grupami – czasowniki o tym samym wzorze zapamiętuje się razem (sing – sang – sung, ring – rang – rung). 3) <b>Ustnie</b>: mów formy na głos, odsłoń i oceń się uczciwie. 4) <b>Pisemnie</b>: wpisuj formy – tu liczy się pisownia. 5) Po 10–15 minut dziennie, a dzień przed sprawdzianem powtórz tylko te z błędami.</div>`;
+ h+=`<div class="sec"><span class="book">str. 151</span><h3>Tabela</h3>${canSpeak()?`<div class="row" style="margin:4px 0 10px"><button class="ghost" data-act="vb-sayall" data-v="${tid}">▶ Posłuchaj całej tabeli</button><button class="ghost" data-act="vb-stop">■ Stop</button></div>`:''}<table class="stack vtab"><thead><tr><th>Infinitive</th><th>Past simple</th><th>Past participle</th><th>Znaczenie</th><th></th></tr></thead><tbody>${L.map(inf=>{const V=VERBS[inf];return `<tr><td><b>${inf}</b></td><td>${vf(V.p)}</td><td>${vf(V.pp)}</td><td>${V.pl}</td><td class="vact">${spk(inf)} ${vPills(inf)}</td></tr>`}).join('')}</tbody></table><p class="meta">Pis. / ust. – czy ostatnio odpowiedziałaś dobrze w teście pisemnym i na fiszkach ustnych.</p></div>`;
+ const g={AAA:[],ABB:[],ABA:[],ABC:[]};L.forEach(inf=>g[vPat(VERBS[inf])].push(inf));
+ h+=`<div class="sec"><h3>Cztery wzory – ucz się grupami</h3>${['AAA','ABA','ABB','ABC'].filter(k=>g[k].length).map(k=>`<p><b>${k} · ${PATN[k][0]}</b> (${g[k].length})<br><span class="meta">${PATN[k][1]}</span></p><div class="chain">${g[k].map(inf=>`<span>${vTriple(inf)}</span>`).join('')}</div>`).join('')}</div>`;
+ const fam=VFAM.map(f=>[f[0],f[1],f[2].filter(x=>L.includes(x))]).filter(f=>f[2].length>1);
+ if(fam.length)h+=`<div class="sec"><h3>Rodziny brzmieniowe</h3><p class="meta">Czasowniki, które „brzmią podobnie”, łatwiej zapamiętać razem. Powiedz każdą rodzinę na głos jak wyliczankę.</p>${fam.map(f=>`<p><b>${f[0]}</b> <span class="meta">(jak ${f[1]})</span></p><div class="chain">${f[2].map(inf=>`<span>${vTriple(inf)}</span>`).join('')}</div>`).join('')}</div>`;
+ const notes=L.filter(inf=>VERBS[inf].note);
+ if(notes.length)h+=`<div class="sec"><h3>Pułapki: pisownia, wymowa, znaczenie</h3>${notes.map(inf=>`<div class="trap"><b>${inf}:</b> ${VERBS[inf].note}</div>`).join('')}</div>`;
+ return h+`<div class="row"><button data-act="tab" data-v="oral">Dalej: ustnie →</button><button class="ghost" data-act="tab" data-v="write">Test pisemny</button></div>`}
+
+/* fiszki ustne */
+function vcStart(key,list,onlyNo,limit){let c=list.map(inf=>({inf,s:vo(inf)}));if(onlyNo)c=c.filter(o=>!o.s||o.s.st!=='ok');if(!c.length)c=list.map(inf=>({inf,s:vo(inf)}));const rank=o=>!o.s?1:o.s.st==='no'?0:2;c=shuffle(c).sort((a,b)=>rank(a)-rank(b));if(limit)c=shuffle(c.slice(0,limit));VC={key,base:list,limit,list:c.map(o=>o.inf),i:0,show:false,ok:0,no:0}}
+function vOral(key,list,limit){if(!VC||VC.key!==key)vcStart(key,list,false,limit);
+ const known=list.filter(inf=>(vo(inf)||{}).st==='ok').length;
+ const opts=`<div class="chips" role="group" aria-label="Co pokazać"><button class="${VDIR==='pl'?'on':''}" data-act="vb-dir" data-v="pl">Polski → 3 formy</button><button class="${VDIR==='en'?'on':''}" data-act="vb-dir" data-v="en">Bezokolicznik → 2 formy + znaczenie</button><button class="${VAUTO?'on':''}" data-act="vb-auto" ${canSpeak()?'':'hidden'}>🔊 Czytaj po odsłonięciu: ${VAUTO?'tak':'nie'}</button></div>`;
+ if(VC.i>=VC.list.length)return opts+`<div class="sec" style="text-align:center"><div class="big">${VC.ok}/${VC.list.length}</div><p>Tyle razy powiedziałaś formy dobrze w tej rundzie. Umiesz ustnie: ${known}/${list.length}.</p><div class="row" style="justify-content:center"><button data-act="vb-cagain" data-v="no">Powtórz te, których nie umiem</button><button class="ghost" data-act="vb-cagain" data-v="all">${VC.limit?'Nowe losowanie':'Wszystkie od nowa'}</button></div></div>`;
+ const inf=VC.list[VC.i],V=VERBS[inf];
+ const front=VDIR==='pl'?`<div class="f">${V.pl}</div>`:`<div class="f">${inf} ${spk(inf)}</div>`;
+ const ask=VDIR==='pl'?'Powiedz na głos wszystkie trzy formy po angielsku, np. „go – went – gone”. Potem odsłoń.':'Powiedz na głos 2. i 3. formę oraz co znaczy po polsku. Potem odsłoń.';
+ return opts+`<p class="cnt">Fiszka ${VC.i+1} z ${VC.list.length} · umiesz ustnie ${known}/${list.length}</p><div class="flash">${front}${VC.show?`<div class="b"><div class="vforms">${vTriple(inf)} ${spk(inf)}</div>${VDIR==='en'?`<div>${V.pl}</div>`:''}${V.note?`<div class="meta" style="margin-top:6px">${V.note}</div>`:''}</div>`:`<p class="meta">${ask}</p>`}</div><div class="row" style="justify-content:center">${VC.show?`<button class="coral" data-act="vb-c" data-v="no">Jeszcze nie</button><button data-act="vb-c" data-v="ok">Powiedziałam dobrze ✓</button>`:`<button data-act="vb-cshow">Odsłoń</button>`}</div>`}
+
+/* test pisemny */
+const VTYPES=[['mix','Mieszany'],['forms','2. i 3. forma'],['pl3','Z polskiego: 3 formy'],['sent','Uzupełnij zdanie'],['mean','Co to znaczy?']];
+const VTN=Object.fromEntries(VTYPES);
+function vPick(list,n,type,onlyWrong){let c=list.map(inf=>({inf,s:vw(inf)}));if(onlyWrong)c=c.filter(o=>o.s&&!o.s.lastOk);
+ const pr=o=>(!o.s?2:o.s.lastOk?0:3)+Math.random()*1.5;const sel=c.map(o=>({o,p:pr(o)})).sort((a,b)=>b.p-a.p).slice(0,n).map(z=>z.o.inf);
+ const mixT=shuffle(['forms','pl3','sent','forms','pl3','sent','mean']);
+ return shuffle(sel).map((inf,i)=>{const t=type==='mix'?mixT[i%mixT.length]:type;const it={t,inf,res:null,ans:{},fr:{},hint:false};if(t==='mean')it.opts=shuffle([inf,...shuffle(VORDER.filter(x=>x!==inf&&VERBS[x].pl!==VERBS[inf].pl)).slice(0,3)]);return it})}
+function vtStart(key,list,n,onlyWrong){const items=vPick(list,n,VTYPE,onlyWrong);VT={key,list,n,type:VTYPE,items,i:0,score:0,done:false,wrong:[]};return items.length}
+function vTypeChips(){return `<div class="chips" role="group" aria-label="Rodzaj zadań">${VTYPES.map(t=>`<button class="${VTYPE===t[0]?'on':''}" data-act="vb-type" data-v="${t[0]}">${t[1]}</button>`).join('')}</div>`}
+function vWrite(key,list){
+ if(!VT||VT.key!==key){const bad=list.some(inf=>{const w=vw(inf);return w&&!w.lastOk});
+  return `<div class="sec"><h3>Test pisemny</h3><p>${Math.min(15,list.length)} zadań. Najpierw czasowniki, których jeszcze nie było albo w których był błąd. Wpisuj małymi literami; gdy są dwie poprawne formy (np. burned / burnt), wystarczy jedna.</p><p class="meta"><b>Rodzaje zadań:</b> „2. i 3. forma” – dopisujesz formy do bezokolicznika; „Z polskiego” – tłumaczysz i podajesz wszystkie trzy formy; „Uzupełnij zdanie” – sama decydujesz, czy potrzebna jest 2., czy 3. forma; „Co to znaczy?” – wybierasz polskie znaczenie.</p>${vTypeChips()}<div class="row"><button data-act="vb-wstart">Zacznij test</button>${bad?`<button class="ghost" data-act="vb-wwrong">Tylko czasowniki z błędami</button>`:''}</div></div>`}
+ return vRunW()}
+function vExplain(V){if(V.f==='p')return 'Czynność zakończona w przeszłości (często z yesterday, last…, ago, in 1912) → <b>Past simple, 2. forma</b>.';if(/\b(have|has|haven't|hasn't|'ve)\b/i.test(V.s))return 'Po <b>have / has</b> (Present Perfect) zawsze stoi <b>3. forma</b> (past participle).';return 'Strona bierna: <b>is / was / were + 3. forma</b> (past participle).'}
+function vInput(it,name,label){const r=it.res?it.fr[name]:null;return `<label class="vin ${r==null?'':r?'good':'wrong'}"><span>${label}</span><input data-vin="${name}" value="${esc(it.ans[name]||'')}" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="done" ${it.res?'readonly':''}></label>`}
+function vRunW(){const t=VT;
+ if(t.done){const pc=t.items.length?Math.round(t.score/t.items.length*100):0;return `<div class="sec" style="text-align:center"><div class="big">${pc}%</div><p>Wynik: ${t.score} z ${t.items.length}. ${pc>=90?'Świetnie – te czasowniki masz opanowane.':pc>=70?'Dobrze. Powtórz na głos te z listy poniżej.':'Wróć do tabeli i fiszek ustnych, potem spróbuj jeszcze raz.'}</p></div>${t.wrong.length?`<div class="sec"><h3>Do powtórki</h3><ul class="list">${t.wrong.map(inf=>`<li>${spk(inf)} <b>${vTriple(inf)}</b> – ${VERBS[inf].pl}</li>`).join('')}</ul></div>`:''}<div class="row"><button data-act="vb-wagain">Nowy test</button>${t.wrong.length?`<button class="ghost" data-act="vb-wwrong">Tylko czasowniki z błędami</button>`:''}<button class="ghost" data-act="home">Wróć do tematów</button></div>`}
+ const it=t.items[t.i],V=VERBS[it.inf];let h=`<p class="cnt">Zadanie ${t.i+1} z ${t.items.length} · ${VTN[it.t]}</p>`;
+ if(it.t==='forms')h+=`<div class="q">Wpisz 2. i 3. formę czasownika <b>${V.inf}</b> <span class="meta">(${V.pl})</span></div><div class="vgrid">${vInput(it,'p','Past simple (2. forma)')}${vInput(it,'pp','Past participle (3. forma)')}</div>`;
+ else if(it.t==='pl3')h+=`<div class="q">Przetłumacz na angielski i podaj trzy formy: <b>${V.pl}</b></div><div class="vgrid">${vInput(it,'inf','Infinitive (1. forma)')}${vInput(it,'p','Past simple (2. forma)')}${vInput(it,'pp','Past participle (3. forma)')}</div>${!it.res?(it.hint?`<p class="meta">Podpowiedź: zaczyna się na „${V.inf[0]}” i ma ${V.inf.length} liter.</p>`:`<div class="row"><button class="ghost" data-act="vb-hint">Podpowiedź</button></div>`):''}`;
+ else if(it.t==='sent'){const r=it.res?it.fr.s:null;h+=`<div class="q">Uzupełnij zdanie 2. albo 3. formą czasownika z nawiasu:</div><div class="vsent">${V.s.replace('___',`<input data-vin="s" class="${r==null?'':r?'good':'wrong'}" value="${esc(it.ans.s||'')}" aria-label="brakujące słowo" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="done" ${it.res?'readonly':''}>`)}</div>`}
+ else h+=`<div class="q">Co znaczy <b>${V.inf}</b>? ${spk(V.inf)}</div><div class="opts">${it.opts.map(o=>{let c='opt';if(it.res){if(o===it.inf)c+=' good';else if(o===it.ans.m)c+=' wrong'}return `<button class="${c}" data-act="vb-pick" data-v="${o}" ${it.res?'disabled style="opacity:1"':''}>${VERBS[o].pl}</button>`}).join('')}</div>`;
+ if(!it.res){if(it.t!=='mean')h+=`<div class="row"><button data-act="vb-check">Sprawdź</button></div>`}
+ else{const ok=it.res==='ok';h+=`<div class="fb ${ok?'good':'wrong'}"><b>${ok?'Dobrze!':'Nie tym razem.'}</b> <span class="vforms" style="font-size:19px">${vTriple(it.inf)}</span> ${spk(it.inf)} – ${V.pl}${it.t==='sent'?`<br>${vExplain(V)}`:''}${V.note?`<br><span class="meta">${V.note}</span>`:''}</div><div class="row"><button data-act="vb-next" id="vbnext">${t.i+1<t.items.length?'Dalej →':'Zobacz wynik'}</button></div>`}
+ return h}
+function vRecord(it,ok){it.res=ok?'ok':'no';const s=P.vb[it.inf]||(P.vb[it.inf]={});const w=s.w||{ok:0,no:0};s.w={ok:w.ok+(ok?1:0),no:w.no+(ok?0:1),last:Date.now(),lastOk:ok};if(ok)VT.score++;else VT.wrong.push(it.inf);save()}
+function vCheck(){const it=VT.items[VT.i],V=VERBS[it.inf];if(it.res)return;const g=n=>{const e=app.querySelector(`[data-vin="${n}"]`);return e?e.value:''};
+ const F=it.t==='forms'?{p:V.p,pp:V.pp}:it.t==='pl3'?{inf:[V.inf],p:V.p,pp:V.pp}:{s:V.f==='p'?V.p:V.pp};
+ let ok=true;for(const k in F){it.ans[k]=g(k);it.fr[k]=vOk(it.ans[k],F[k]);if(!it.fr[k])ok=false}
+ vRecord(it,ok)}
+function vFinish(){VT.done=true;const n=VT.items.length,pc=n?Math.round(VT.score/n*100):0;logRes(VT.key,'test',`Test pisemny (${VTN[VT.type]}): ${VT.score}/${n} (${pc}%)`)}
+
+/* postęp części */
+function vVStat(tid){const L=TOPICS[tid].verbs;const wok=L.filter(i=>(vw(i)||{}).lastOk).length,ook=L.filter(i=>(vo(i)||{}).st==='ok').length;
+ const days=Object.entries(P.time[tid]||{}).sort((a,b)=>b[0]<a[0]?-1:1);
+ return `<div class="stats"><div class="stat"><b>${vMastery(tid)}%</b><span>opanowane</span></div><div class="stat"><b>${wok}/${L.length}</b><span>pisemnie dobrze</span></div><div class="stat"><b>${ook}/${L.length}</b><span>ustnie dobrze</span></div></div>
+ <div class="sec"><h3>Kiedy się uczyłaś · razem ${fmt(sumT(tid))}</h3>${days.length?`<table><thead><tr><th>Dzień</th><th style="text-align:right">Czas</th></tr></thead><tbody>${days.map(d=>`<tr><td>${dayName(d[0])}</td><td style="text-align:right">${fmt(d[1])}</td></tr>`).join('')}</tbody></table>`:'<p>Jeszcze nic – czas liczy się sam, gdy ta strona jest otwarta i coś na niej robisz.</p>'}</div>
+ <div class="sec"><h3>Każdy czasownik</h3><table class="stack"><thead><tr><th>Czasownik</th><th>Pisemnie</th><th>Ustnie</th></tr></thead><tbody>${L.map(inf=>{const w=vw(inf),o=vo(inf);return `<tr><td><b>${vTriple(inf)}</b></td><td><span class="pill ${!w?'nn':w.lastOk?'ok':'no'}">${!w?'—':w.lastOk?'✓':'✗'}</span>${w?` <span class="meta">(${w.ok}✓ ${w.no}✗)</span>`:''}</td><td><span class="pill ${!o?'nn':o.st==='ok'?'ok':'no'}">${!o?'—':o.st==='ok'?'✓':'✗'}</span>${o?` <span class="meta">(${o.n}×)</span>`:''}</td></tr>`}).join('')}</tbody></table></div>`}
+
+/* sprawdzian z wybranych części */
+const vRangeList=()=>VRANGE.slice().sort().flatMap(i=>TOPICS['ang-'+i]?TOPICS['ang-'+i].verbs:[]);
+function vVerbMix(s){const key='kartkowka-'+s.id;
+ let h=`<button class="back" data-act="home">← Wszystkie tematy</button><h2>Sprawdzian – czasowniki nieregularne</h2><div class="meta" style="margin-bottom:14px">w tej sesji: <span id="tnow">${fmt(cur?cur.sec:0)}</span></div>`;
+ if(VM==='w')return h+`<div class="row" style="margin:-4px 0 12px"><button class="ghost" data-act="vb-mode" data-v="">← Zmień rodzaj sprawdzianu</button></div>`+vWrite(key,vRangeList());
+ if(VM==='o')return h+`<div class="row" style="margin:-4px 0 12px"><button class="ghost" data-act="vb-mode" data-v="">← Zmień rodzaj sprawdzianu</button></div>`+vOral(key,vRangeList(),15);
+ const L=vRangeList();
+ return h+`<div class="sec"><h3>1. Zakres</h3><p class="meta">Zaznacz części, które będą na sprawdzianie (wybrane: ${L.length} czasowników).</p><div class="chips">${VPARTS.map((p,i)=>`<button class="${VRANGE.includes(i+1)?'on':''}" data-act="vb-range" data-v="${i+1}">${p[0]} – ${p[1]}</button>`).join('')}</div></div>
+ <div class="sec"><h3>2. Sprawdzian pisemny</h3><p>${Math.min(20,L.length)} zadań mieszanych: formy, tłumaczenie z polskiego z trzema formami, uzupełnianie zdań i znaczenie. Najpierw czasowniki z błędami.</p><div class="row"><button class="coral" data-act="vb-mode" data-v="w">Pisemny</button></div></div>
+ <div class="sec"><h3>3. Sprawdzian ustny</h3><p>${Math.min(15,L.length)} fiszek jak przy odpowiedzi przy tablicy: widzisz polskie znaczenie albo bezokolicznik, mówisz formy na głos, odsłaniasz i oceniasz się. Najlepiej, gdy ktoś Cię słucha.</p><div class="row"><button class="coral" data-act="vb-mode" data-v="o">Ustny</button></div></div>`}
+
+/* zdarzenia angielskiego */
+function vFocus(){setTimeout(()=>{const e=[...app.querySelectorAll('[data-vin]:not([readonly])')].find(x=>!x.value)||app.querySelector('[data-vin]:not([readonly])');if(e)try{e.focus({preventScroll:false})}catch(_){e.focus()}else{const n=document.getElementById('vbnext');if(n)n.focus()}},30)}
+function vKey(){return view.k==='mix'?'kartkowka-'+view.s:view.t}
+function vbClick(a,v){
+ if(a==='vb-say'){speak(vSay(v));return}
+ if(a==='vb-sayall'){speak(TOPICS[v].verbs.map(vSay));return}
+ if(a==='vb-stop'){if(canSpeak())speechSynthesis.cancel();return}
+ if(a==='vb-dir'){VDIR=v;lsSet('nauka-ang-kier',v);if(VC)VC.show=false;render();return}
+ if(a==='vb-auto'){VAUTO=!VAUTO;lsSet('nauka-ang-glos',VAUTO?'1':'0');render();return}
+ if(a==='vb-cshow'){VC.show=true;if(VAUTO)speak(vSay(VC.list[VC.i]));render();return}
+ if(a==='vb-c'){const inf=VC.list[VC.i];const s=P.vb[inf]||(P.vb[inf]={});const o=s.o||{n:0};s.o={st:v,n:o.n+1,last:Date.now()};if(v==='ok')VC.ok++;else VC.no++;VC.i++;VC.show=false;
+  if(VC.i>=VC.list.length)logRes(VC.key,'fiszki',`${VC.key.startsWith('kartkowka-')?'Sprawdzian ustny':'Fiszki ustne'}: dobrze ${VC.ok}/${VC.list.length}`);else save();render();return}
+ if(a==='vb-cagain'){vcStart(VC.key,VC.base,v==='no',VC.limit);render();return}
+ if(a==='vb-type'){VTYPE=v;lsSet('nauka-ang-typ',v);render();return}
+ const list=()=>view.k==='mix'?vRangeList():TOPICS[view.t].verbs,N=()=>view.k==='mix'?20:15;
+ if(a==='vb-wstart'||a==='vb-wagain'){if(a==='vb-wagain'&&VT)VTYPE=VT.type;vtStart(vKey(),list(),N(),false);render();window.scrollTo(0,0);vFocus();return}
+ if(a==='vb-wwrong'){if(!vtStart(vKey(),list(),N(),true))vtStart(vKey(),list(),N(),false);render();window.scrollTo(0,0);vFocus();return}
+ if(a==='vb-hint'){VT.items[VT.i].hint=true;const keep={};app.querySelectorAll('[data-vin]').forEach(e=>keep[e.dataset.vin]=e.value);Object.assign(VT.items[VT.i].ans,keep);render();vFocus();return}
+ if(a==='vb-check'){vCheck();render();vFocus();return}
+ if(a==='vb-pick'){const it=VT.items[VT.i];if(it.res)return;it.ans.m=v;vRecord(it,v===it.inf);render();vFocus();return}
+ if(a==='vb-next'){VT.i++;if(VT.i>=VT.items.length)vFinish();render();window.scrollTo(0,0);vFocus();return}
+ if(a==='vb-range'){const i=+v;VRANGE=VRANGE.includes(i)?VRANGE.filter(x=>x!==i):VRANGE.concat(i);if(!VRANGE.length)VRANGE=[i];lsSet('nauka-ang-zakres',JSON.stringify(VRANGE));VT=null;VC=null;render();return}
+ if(a==='vb-mode'){VM=v||null;VT=null;VC=null;render();window.scrollTo(0,0);return}
+}
+app.addEventListener('keydown',e=>{const inp=e.target.closest&&e.target.closest('[data-vin]');if(!inp||e.key!=='Enter')return;e.preventDefault();
+ if(!VT||VT.done)return;const it=VT.items[VT.i];if(it.res){vbClick('vb-next');return}
+ const all=[...app.querySelectorAll('[data-vin]')],nx=all.slice(all.indexOf(inp)+1).find(x=>!x.value);if(nx){nx.focus();return}vbClick('vb-check')});
+app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;if(a.startsWith('vb-'))vbClick(a,b.dataset.v)});
+
 /* ======================= ZDARZENIA ======================= */
 function route(){const h=location.hash.slice(1);stopSession();
  if(TOPICS[h]){view={k:'topic',t:h,tab:'learn'};startSession(h)}
  else if(h.startsWith('kartkowka-')&&SUBJ[h.slice(10)]){view={k:'mix',s:h.slice(10)};startSession(h)}
  else if(h==='postep')view={k:'prog'};else view={k:'home'};
- TS=null;FC=null;openShown={};render();window.scrollTo(0,0)}
+ TS=null;FC=null;openShown={};VT=null;VC=null;VM=null;if(window.speechSynthesis)try{speechSynthesis.cancel()}catch(e){}render();window.scrollTo(0,0)}
 addEventListener('hashchange',route);
 function finishTest(){TS.done=true;const pc=TS.max?Math.round(TS.score/TS.max*100):0;logRes(TS.key,'test',`${TS.key.startsWith('kartkowka-')?mockName(SUBJ[TS.key.slice(10)]):'Test'}: ${Math.round(TS.score*10)/10}/${TS.max} (${pc}%)`)}
 app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,v=b.dataset.v;
