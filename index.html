@@ -1142,7 +1142,7 @@ understand|understood|understood|rozumieć|Have you ___ (understand) the task?|p
 wake|woke|woken|budzić (się)|I ___ (wake) up late this morning.|p|
 wear|wore|worn|nosić (ubranie), mieć na sobie|She ___ (wear) a red dress at the party.|p|
 win|won|won|wygrywać|Our class has ___ (win) the competition!|pp|won – czyt. /wʌn/, jak one.
-wind|wound|wound|nawijać, nakręcać; wić się (o drodze)|He ___ (wind) the rope around the tree.|p|wind /waɪnd/ – nawijać; wind /wɪnd/ – wiatr.
+wind|wound|wound|nawijać, nakręcać; wić się (o drodze)|He ___ (wind) the rope around the tree.|p|wind /waɪnd/ – nawijać; wind /wɪnd/ – wiatr. wound czytamy tu /waʊnd/ (lektor może przeczytać /wuːnd/, jak „rana”).
 withdraw|withdrew|withdrawn|wycofać (się); wypłacić (pieniądze)|Dad ___ (withdraw) some money from the cashpoint.|p|Odmienia się jak draw.
 wring|wrung|wrung|wykręcać (np. mokre pranie)|She ___ (wring) out the wet towel.|p|w na początku jest nieme: /rɪŋ/.
 write|wrote|written|pisać|Have you ever ___ (write) a poem?|pp|written – dwa t.`;
@@ -1154,11 +1154,11 @@ VPARTS.forEach(([a,b],i)=>{const list=VORDER.slice(VORDER.indexOf(a),VORDER.inde
 const vf=a=>a.join(', ');
 const vnorm=s=>String(s||'').toLowerCase().replace(/[’`‘]/g,"'").replace(/\s+/g,' ').trim();
 function vOk(typed,allowed){const t=vnorm(typed);if(!t)return false;const parts=t.split(/\s*(?:,|\/|\bor\b|\blub\b)\s*/).filter(Boolean);return parts.length>0&&parts.every(x=>allowed.includes(x))}
-const vw=inf=>(P.vb[inf]||{}).w,vo=inf=>(P.vb[inf]||{}).o;
-function vMastery(tid){const L=TOPICS[tid].verbs;let s=0;for(const v of L)s+=((vw(v)||{}).lastOk?.6:0)+((vo(v)||{}).st==='ok'?.4:0);return Math.round(s/L.length*100)}
-let VT=null,VC=null,VM=null;
+const vw=inf=>(P.vb[inf]||{}).w,vo=inf=>(P.vb[inf]||{}).o,vs=inf=>(P.vb[inf]||{}).s;
+function vMastery(tid){const L=TOPICS[tid].verbs;let s=0;for(const v of L)s+=((vw(v)||{}).lastOk?.5:0)+((vo(v)||{}).st==='ok'?.3:0)+((vs(v)||{}).st==='ok'?.2:0);return Math.round(s/L.length*100)}
+let VT=null,VC=null,VM=null,VS=null;
 const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-let VDIR=lsGet('nauka-ang-kier','pl'),VAUTO=lsGet('nauka-ang-glos','1')==='1',VTYPE=lsGet('nauka-ang-typ','mix');
+let VDIR=lsGet('nauka-ang-kier','pl'),VAUTO=lsGet('nauka-ang-glos','1')==='1',VTYPE=lsGet('nauka-ang-typ','mix');if(VTYPE==='sent')VTYPE='mix';
 let VRANGE;try{VRANGE=JSON.parse(lsGet('nauka-ang-zakres','[1,2,3,4,5,6]'))}catch(e){VRANGE=[1,2,3,4,5,6]}if(!Array.isArray(VRANGE)||!VRANGE.length)VRANGE=[1,2,3,4,5,6];
 
 /* wymowa (syntezator mowy w przeglądarce, na iPadzie działa po dotknięciu przycisku) */
@@ -1166,7 +1166,8 @@ const canSpeak=()=>'speechSynthesis' in window&&typeof SpeechSynthesisUtterance!
 let VOICE=null;function pickVoice(){if(!canSpeak())return;const vs=speechSynthesis.getVoices();VOICE=vs.find(v=>/en[-_]GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null}
 if(canSpeak()){pickVoice();try{speechSynthesis.addEventListener('voiceschanged',pickVoice)}catch(e){}}
 function speak(list){if(!canSpeak())return;speechSynthesis.cancel();(Array.isArray(list)?list:[list]).forEach(t=>{const u=new SpeechSynthesisUtterance(t);u.lang=VOICE?VOICE.lang:'en-GB';if(VOICE)u.voice=VOICE;u.rate=.8;speechSynthesis.speak(u)})}
-const vSay=inf=>{const V=VERBS[inf];return [V.inf,V.p.join(' or '),V.pp.join(' or ')].join(', ')};
+const VSAY={read:'reed, red, red',tear:'tare, tore, torn'};
+const vSay=inf=>{if(VSAY[inf])return VSAY[inf];const V=VERBS[inf];return [V.inf,V.p.join(' or '),V.pp.join(' or ')].join(', ')};
 const spk=inf=>canSpeak()?`<button class="spk" data-act="vb-say" data-v="${inf}" aria-label="Posłuchaj: ${inf}" title="Posłuchaj">🔊</button>`:'';
 const vTriple=inf=>{const V=VERBS[inf];return `${V.inf} – ${vf(V.p)} – ${vf(V.pp)}`};
 
@@ -1188,25 +1189,26 @@ const VFAM=[
 ];
 
 /* --- widoki --- */
-function vTabs(tab){return `<div class="tabs" role="tablist">${[['learn','Tabela i grupy'],['oral','Ustnie – fiszki'],['write','Pisemnie – test'],['stat','Postęp']].map(t=>`<button role="tab" class="${tab===t[0]?'on':''}" data-act="tab" data-v="${t[0]}">${t[1]}</button>`).join('')}</div>`}
-function vPills(inf){const w=vw(inf),o=vo(inf);return `<span class="pill ${!w?'nn':w.lastOk?'ok':'no'}" title="pisemnie">pis. ${!w?'—':w.lastOk?'✓':'✗'}</span> <span class="pill ${!o?'nn':o.st==='ok'?'ok':'no'}" title="ustnie">ust. ${!o?'—':o.st==='ok'?'✓':'✗'}</span>`}
+function vTabs(tab){return `<div class="tabs" role="tablist">${[['learn','Tabela i grupy'],['oral','Ustnie – fiszki'],['write','Pisemnie – test'],['pron','Wymowa'],['stat','Postęp']].map(t=>`<button role="tab" class="${tab===t[0]?'on':''}" data-act="tab" data-v="${t[0]}">${t[1]}</button>`).join('')}</div>`}
+function vPills(inf){const w=vw(inf),o=vo(inf);return `<span class="pill ${!w?'nn':w.lastOk?'ok':'no'}" title="pisemnie">pis. ${!w?'—':w.lastOk?'✓':'✗'}</span> <span class="pill ${!o?'nn':o.st==='ok'?'ok':'no'}" title="ustnie">ust. ${!o?'—':o.st==='ok'?'✓':'✗'}</span>${vs(inf)?` <span class="pill ${vs(inf).st==='ok'?'ok':'no'}" title="wymowa">wym. ${vs(inf).st==='ok'?'✓':'✗'}</span>`:''}`}
 function vVerbTopic(tid){const T=TOPICS[tid];
  let h=`<button class="back" data-act="home">← Wszystkie tematy</button><h2>${T.title}</h2><div class="meta">${T.pages} · w tej sesji: <span id="tnow">${fmt(cur?cur.sec:0)}</span></div>`+vTabs(view.tab==='cards'?'oral':view.tab==='test'?'write':view.tab);
  if(view.tab==='oral'||view.tab==='cards')h+=vOral(tid,T.verbs,0);
  else if(view.tab==='write'||view.tab==='test')h+=vWrite(tid,T.verbs);
+ else if(view.tab==='pron')h+=vPron(tid,T.verbs,0);
  else if(view.tab==='stat')h+=vVStat(tid);
  else h+=vLearn(tid);
  return h}
 function vLearn(tid){const L=TOPICS[tid].verbs;
- let h=`<div class="tip"><b>Jak się tego uczyć:</b> 1) Przeczytaj każdą trójkę na głos i posłuchaj wymowy (🔊). 2) Ucz się grupami – czasowniki o tym samym wzorze zapamiętuje się razem (sing – sang – sung, ring – rang – rung). 3) <b>Ustnie</b>: mów formy na głos, odsłoń i oceń się uczciwie. 4) <b>Pisemnie</b>: wpisuj formy – tu liczy się pisownia. 5) Po 10–15 minut dziennie, a dzień przed sprawdzianem powtórz tylko te z błędami.</div>`;
- h+=`<div class="sec"><span class="book">str. 151</span><h3>Tabela</h3>${canSpeak()?`<div class="row" style="margin:4px 0 10px"><button class="ghost" data-act="vb-sayall" data-v="${tid}">▶ Posłuchaj całej tabeli</button><button class="ghost" data-act="vb-stop">■ Stop</button></div>`:''}<table class="stack vtab"><thead><tr><th>Infinitive</th><th>Past simple</th><th>Past participle</th><th>Znaczenie</th><th></th></tr></thead><tbody>${L.map(inf=>{const V=VERBS[inf];return `<tr><td><b>${inf}</b></td><td>${vf(V.p)}</td><td>${vf(V.pp)}</td><td>${V.pl}</td><td class="vact">${spk(inf)} ${vPills(inf)}</td></tr>`}).join('')}</tbody></table><p class="meta">Pis. / ust. – czy ostatnio odpowiedziałaś dobrze w teście pisemnym i na fiszkach ustnych.</p></div>`;
+ let h=`<div class="tip"><b>Jak się tego uczyć:</b> 1) Przeczytaj każdą trójkę na głos i posłuchaj wymowy (🔊). 2) Ucz się grupami – czasowniki o tym samym wzorze zapamiętuje się razem (sing – sang – sung, ring – rang – rung). 3) <b>Ustnie</b>: mów formy na głos, odsłoń i oceń się uczciwie. 4) <b>Pisemnie</b>: wpisuj formy – tu liczy się pisownia. 5) <b>Wymowa</b>: mów, nagraj się i porównaj z lektorem. 6) Po 10–15 minut dziennie, a dzień przed sprawdzianem powtórz tylko te z błędami.</div>`;
+ h+=`<div class="sec"><span class="book">str. 151</span><h3>Tabela</h3>${canSpeak()?`<div class="row" style="margin:4px 0 10px"><button class="ghost" data-act="vb-sayall" data-v="${tid}">▶ Posłuchaj całej tabeli</button><button class="ghost" data-act="vb-stop">■ Stop</button></div>`:''}<table class="stack vtab"><thead><tr><th>Infinitive</th><th>Past simple</th><th>Past participle</th><th>Znaczenie</th><th></th></tr></thead><tbody>${L.map(inf=>{const V=VERBS[inf];return `<tr><td><b>${inf}</b></td><td>${vf(V.p)}</td><td>${vf(V.pp)}</td><td>${V.pl}</td><td class="vact">${spk(inf)} ${vPills(inf)}</td></tr>`}).join('')}</tbody></table><p class="meta">Pis. / ust. / wym. – czy ostatnio poszło dobrze w teście pisemnym, na fiszkach ustnych i w sprawdzianie z wymowy.</p></div>`;
  const g={AAA:[],ABB:[],ABA:[],ABC:[]};L.forEach(inf=>g[vPat(VERBS[inf])].push(inf));
  h+=`<div class="sec"><h3>Cztery wzory – ucz się grupami</h3>${['AAA','ABA','ABB','ABC'].filter(k=>g[k].length).map(k=>`<p><b>${k} · ${PATN[k][0]}</b> (${g[k].length})<br><span class="meta">${PATN[k][1]}</span></p><div class="chain">${g[k].map(inf=>`<span>${vTriple(inf)}</span>`).join('')}</div>`).join('')}</div>`;
  const fam=VFAM.map(f=>[f[0],f[1],f[2].filter(x=>L.includes(x))]).filter(f=>f[2].length>1);
  if(fam.length)h+=`<div class="sec"><h3>Rodziny brzmieniowe</h3><p class="meta">Czasowniki, które „brzmią podobnie”, łatwiej zapamiętać razem. Powiedz każdą rodzinę na głos jak wyliczankę.</p>${fam.map(f=>`<p><b>${f[0]}</b> <span class="meta">(jak ${f[1]})</span></p><div class="chain">${f[2].map(inf=>`<span>${vTriple(inf)}</span>`).join('')}</div>`).join('')}</div>`;
  const notes=L.filter(inf=>VERBS[inf].note);
  if(notes.length)h+=`<div class="sec"><h3>Pułapki: pisownia, wymowa, znaczenie</h3>${notes.map(inf=>`<div class="trap"><b>${inf}:</b> ${VERBS[inf].note}</div>`).join('')}</div>`;
- return h+`<div class="row"><button data-act="tab" data-v="oral">Dalej: ustnie →</button><button class="ghost" data-act="tab" data-v="write">Test pisemny</button></div>`}
+ return h+`<div class="row"><button data-act="tab" data-v="oral">Dalej: ustnie →</button><button class="ghost" data-act="tab" data-v="write">Test pisemny</button><button class="ghost" data-act="tab" data-v="pron">Wymowa</button></div>`}
 
 /* fiszki ustne */
 function vcStart(key,list,onlyNo,limit){let c=list.map(inf=>({inf,s:vo(inf)}));if(onlyNo)c=c.filter(o=>!o.s||o.s.st!=='ok');if(!c.length)c=list.map(inf=>({inf,s:vo(inf)}));const rank=o=>!o.s?1:o.s.st==='no'?0:2;c=shuffle(c).sort((a,b)=>rank(a)-rank(b));if(limit)c=shuffle(c.slice(0,limit));VC={key,base:list,limit,list:c.map(o=>o.inf),i:0,show:false,ok:0,no:0}}
@@ -1220,17 +1222,17 @@ function vOral(key,list,limit){if(!VC||VC.key!==key)vcStart(key,list,false,limit
  return opts+`<p class="cnt">Fiszka ${VC.i+1} z ${VC.list.length} · umiesz ustnie ${known}/${list.length}</p><div class="flash">${front}${VC.show?`<div class="b"><div class="vforms">${vTriple(inf)} ${spk(inf)}</div>${VDIR==='en'?`<div>${V.pl}</div>`:''}${V.note?`<div class="meta" style="margin-top:6px">${V.note}</div>`:''}</div>`:`<p class="meta">${ask}</p>`}</div><div class="row" style="justify-content:center">${VC.show?`<button class="coral" data-act="vb-c" data-v="no">Jeszcze nie</button><button data-act="vb-c" data-v="ok">Powiedziałam dobrze ✓</button>`:`<button data-act="vb-cshow">Odsłoń</button>`}</div>`}
 
 /* test pisemny */
-const VTYPES=[['mix','Mieszany'],['forms','2. i 3. forma'],['pl3','Z polskiego: 3 formy'],['sent','Uzupełnij zdanie'],['mean','Co to znaczy?']];
+const VTYPES=[['mix','Mieszany'],['forms','2. i 3. forma'],['pl3','Z polskiego: 3 formy'],['mean','Co to znaczy?']];
 const VTN=Object.fromEntries(VTYPES);
 function vPick(list,n,type,onlyWrong){let c=list.map(inf=>({inf,s:vw(inf)}));if(onlyWrong)c=c.filter(o=>o.s&&!o.s.lastOk);
  const pr=o=>(!o.s?2:o.s.lastOk?0:3)+Math.random()*1.5;const sel=c.map(o=>({o,p:pr(o)})).sort((a,b)=>b.p-a.p).slice(0,n).map(z=>z.o.inf);
- const mixT=shuffle(['forms','pl3','sent','forms','pl3','sent','mean']);
+ const mixT=shuffle(['forms','pl3','forms','pl3','mean']);
  return shuffle(sel).map((inf,i)=>{const t=type==='mix'?mixT[i%mixT.length]:type;const it={t,inf,res:null,ans:{},fr:{},hint:false};if(t==='mean')it.opts=shuffle([inf,...shuffle(VORDER.filter(x=>x!==inf&&VERBS[x].pl!==VERBS[inf].pl)).slice(0,3)]);return it})}
 function vtStart(key,list,n,onlyWrong){const items=vPick(list,n,VTYPE,onlyWrong);VT={key,list,n,type:VTYPE,items,i:0,score:0,done:false,wrong:[]};return items.length}
 function vTypeChips(){return `<div class="chips" role="group" aria-label="Rodzaj zadań">${VTYPES.map(t=>`<button class="${VTYPE===t[0]?'on':''}" data-act="vb-type" data-v="${t[0]}">${t[1]}</button>`).join('')}</div>`}
 function vWrite(key,list){
  if(!VT||VT.key!==key){const bad=list.some(inf=>{const w=vw(inf);return w&&!w.lastOk});
-  return `<div class="sec"><h3>Test pisemny</h3><p>${Math.min(15,list.length)} zadań. Najpierw czasowniki, których jeszcze nie było albo w których był błąd. Wpisuj małymi literami; gdy są dwie poprawne formy (np. burned / burnt), wystarczy jedna.</p><p class="meta"><b>Rodzaje zadań:</b> „2. i 3. forma” – dopisujesz formy do bezokolicznika; „Z polskiego” – tłumaczysz i podajesz wszystkie trzy formy; „Uzupełnij zdanie” – sama decydujesz, czy potrzebna jest 2., czy 3. forma; „Co to znaczy?” – wybierasz polskie znaczenie.</p>${vTypeChips()}<div class="row"><button data-act="vb-wstart">Zacznij test</button>${bad?`<button class="ghost" data-act="vb-wwrong">Tylko czasowniki z błędami</button>`:''}</div></div>`}
+  return `<div class="sec"><h3>Test pisemny</h3><p>${Math.min(15,list.length)} zadań. Najpierw czasowniki, których jeszcze nie było albo w których był błąd. Wpisuj małymi literami; gdy są dwie poprawne formy (np. burned / burnt), wystarczy jedna.</p><p class="meta"><b>Rodzaje zadań:</b> „2. i 3. forma” – dopisujesz formy do bezokolicznika; „Z polskiego” – tłumaczysz i podajesz wszystkie trzy formy; „Co to znaczy?” – wybierasz polskie znaczenie.</p>${vTypeChips()}<div class="row"><button data-act="vb-wstart">Zacznij test</button>${bad?`<button class="ghost" data-act="vb-wwrong">Tylko czasowniki z błędami</button>`:''}</div></div>`}
  return vRunW()}
 function vExplain(V){if(V.f==='p')return 'Czynność zakończona w przeszłości (często z yesterday, last…, ago, in 1912) → <b>Past simple, 2. forma</b>.';if(/\b(have|has|haven't|hasn't|'ve)\b/i.test(V.s))return 'Po <b>have / has</b> (Present Perfect) zawsze stoi <b>3. forma</b> (past participle).';return 'Strona bierna: <b>is / was / were + 3. forma</b> (past participle).'}
 function vInput(it,name,label){const r=it.res?it.fr[name]:null;return `<label class="vin ${r==null?'':r?'good':'wrong'}"><span>${label}</span><input data-vin="${name}" value="${esc(it.ans[name]||'')}" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="done" ${it.res?'readonly':''}></label>`}
@@ -1254,20 +1256,44 @@ function vFinish(){VT.done=true;const n=VT.items.length,pc=n?Math.round(VT.score
 /* postęp części */
 function vVStat(tid){const L=TOPICS[tid].verbs;const wok=L.filter(i=>(vw(i)||{}).lastOk).length,ook=L.filter(i=>(vo(i)||{}).st==='ok').length;
  const days=Object.entries(P.time[tid]||{}).sort((a,b)=>b[0]<a[0]?-1:1);
- return `<div class="stats"><div class="stat"><b>${vMastery(tid)}%</b><span>opanowane</span></div><div class="stat"><b>${wok}/${L.length}</b><span>pisemnie dobrze</span></div><div class="stat"><b>${ook}/${L.length}</b><span>ustnie dobrze</span></div></div>
+ return `<div class="stats"><div class="stat"><b>${vMastery(tid)}%</b><span>opanowane</span></div><div class="stat"><b>${wok}/${L.length}</b><span>pisemnie dobrze</span></div><div class="stat"><b>${ook}/${L.length} · ${L.filter(i=>(vs(i)||{}).st==='ok').length}/${L.length}</b><span>ustnie · wymowa</span></div></div>
  <div class="sec"><h3>Kiedy się uczyłaś · razem ${fmt(sumT(tid))}</h3>${days.length?`<table><thead><tr><th>Dzień</th><th style="text-align:right">Czas</th></tr></thead><tbody>${days.map(d=>`<tr><td>${dayName(d[0])}</td><td style="text-align:right">${fmt(d[1])}</td></tr>`).join('')}</tbody></table>`:'<p>Jeszcze nic – czas liczy się sam, gdy ta strona jest otwarta i coś na niej robisz.</p>'}</div>
- <div class="sec"><h3>Każdy czasownik</h3><table class="stack"><thead><tr><th>Czasownik</th><th>Pisemnie</th><th>Ustnie</th></tr></thead><tbody>${L.map(inf=>{const w=vw(inf),o=vo(inf);return `<tr><td><b>${vTriple(inf)}</b></td><td><span class="pill ${!w?'nn':w.lastOk?'ok':'no'}">${!w?'—':w.lastOk?'✓':'✗'}</span>${w?` <span class="meta">(${w.ok}✓ ${w.no}✗)</span>`:''}</td><td><span class="pill ${!o?'nn':o.st==='ok'?'ok':'no'}">${!o?'—':o.st==='ok'?'✓':'✗'}</span>${o?` <span class="meta">(${o.n}×)</span>`:''}</td></tr>`}).join('')}</tbody></table></div>`}
+ <div class="sec"><h3>Każdy czasownik</h3><table class="stack"><thead><tr><th>Czasownik</th><th>Pisemnie</th><th>Ustnie</th><th>Wymowa</th></tr></thead><tbody>${L.map(inf=>{const w=vw(inf),o=vo(inf);return `<tr><td><b>${vTriple(inf)}</b></td><td><span class="pill ${!w?'nn':w.lastOk?'ok':'no'}">${!w?'—':w.lastOk?'✓':'✗'}</span>${w?` <span class="meta">(${w.ok}✓ ${w.no}✗)</span>`:''}</td><td><span class="pill ${!o?'nn':o.st==='ok'?'ok':'no'}">${!o?'—':o.st==='ok'?'✓':'✗'}</span>${o?` <span class="meta">(${o.n}×)</span>`:''}</td><td>${(x=>`<span class="pill ${!x?'nn':x.st==='ok'?'ok':'no'}">${!x?'—':x.st==='ok'?'✓':'✗'}</span>${x?` <span class="meta">(${x.n}×)</span>`:''}`)(vs(inf))}</td></tr>`}).join('')}</tbody></table></div>`}
 
 /* sprawdzian z wybranych części */
 const vRangeList=()=>VRANGE.slice().sort().flatMap(i=>TOPICS['ang-'+i]?TOPICS['ang-'+i].verbs:[]);
 function vVerbMix(s){const key='kartkowka-'+s.id;
  let h=`<button class="back" data-act="home">← Wszystkie tematy</button><h2>Sprawdzian – czasowniki nieregularne</h2><div class="meta" style="margin-bottom:14px">w tej sesji: <span id="tnow">${fmt(cur?cur.sec:0)}</span></div>`;
  if(VM==='w')return h+`<div class="row" style="margin:-4px 0 12px"><button class="ghost" data-act="vb-mode" data-v="">← Zmień rodzaj sprawdzianu</button></div>`+vWrite(key,vRangeList());
+ if(VM==='p')return h+`<div class="row" style="margin:-4px 0 12px"><button class="ghost" data-act="vb-mode" data-v="">← Zmień rodzaj sprawdzianu</button></div>`+vPron(key,vRangeList(),15);
  if(VM==='o')return h+`<div class="row" style="margin:-4px 0 12px"><button class="ghost" data-act="vb-mode" data-v="">← Zmień rodzaj sprawdzianu</button></div>`+vOral(key,vRangeList(),15);
  const L=vRangeList();
  return h+`<div class="sec"><h3>1. Zakres</h3><p class="meta">Zaznacz części, które będą na sprawdzianie (wybrane: ${L.length} czasowników).</p><div class="chips">${VPARTS.map((p,i)=>`<button class="${VRANGE.includes(i+1)?'on':''}" data-act="vb-range" data-v="${i+1}">${p[0]} – ${p[1]}</button>`).join('')}</div></div>
- <div class="sec"><h3>2. Sprawdzian pisemny</h3><p>${Math.min(20,L.length)} zadań mieszanych: formy, tłumaczenie z polskiego z trzema formami, uzupełnianie zdań i znaczenie. Najpierw czasowniki z błędami.</p><div class="row"><button class="coral" data-act="vb-mode" data-v="w">Pisemny</button></div></div>
- <div class="sec"><h3>3. Sprawdzian ustny</h3><p>${Math.min(15,L.length)} fiszek jak przy odpowiedzi przy tablicy: widzisz polskie znaczenie albo bezokolicznik, mówisz formy na głos, odsłaniasz i oceniasz się. Najlepiej, gdy ktoś Cię słucha.</p><div class="row"><button class="coral" data-act="vb-mode" data-v="o">Ustny</button></div></div>`}
+ <div class="sec"><h3>2. Sprawdzian pisemny</h3><p>${Math.min(20,L.length)} zadań mieszanych: formy, tłumaczenie z polskiego z trzema formami i znaczenie. Najpierw czasowniki z błędami.</p><div class="row"><button class="coral" data-act="vb-mode" data-v="w">Pisemny</button></div></div>
+ <div class="sec"><h3>3. Sprawdzian ustny</h3><p>${Math.min(15,L.length)} fiszek jak przy odpowiedzi przy tablicy: widzisz polskie znaczenie albo bezokolicznik, mówisz formy na głos, odsłaniasz i oceniasz się. Najlepiej, gdy ktoś Cię słucha.</p><div class="row"><button class="coral" data-act="vb-mode" data-v="o">Ustny</button></div></div>
+ <div class="sec"><h3>4. Sprawdzian z wymowy</h3><p>${Math.min(15,L.length)} czasowników: widzisz polskie znaczenie, mówisz trzy formy na głos (możesz się nagrać), potem słuchasz prawidłowej wymowy i oceniasz, czy wymówiłaś tak samo.</p><div class="row"><button class="coral" data-act="vb-mode" data-v="p">Wymowa</button></div></div>`}
+
+
+/* sprawdzian z wymowy: polski → mówisz → (nagranie) → odsłuch wzoru → samoocena */
+const canRec=()=>!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
+let REC=null,recUrl=null,recMsg='';
+function recReset(){try{if(REC&&REC.state!=='inactive')REC.stop()}catch(e){}REC=null;if(recUrl)try{URL.revokeObjectURL(recUrl)}catch(e){}recUrl=null;recMsg=''}
+async function recStart(){if(canSpeak())speechSynthesis.cancel();try{const st=await navigator.mediaDevices.getUserMedia({audio:true});const mr=new MediaRecorder(st);const ch=[];
+ mr.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
+ mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());if(REC!==mr&&REC!==null)return;REC=null;if(ch.length){if(recUrl)URL.revokeObjectURL(recUrl);recUrl=URL.createObjectURL(new Blob(ch,{type:mr.mimeType||'audio/mp4'}))}render()};
+ mr.start();REC=mr;recMsg='';render()}catch(e){REC=null;recMsg='Nagrywanie nie działa w tym miejscu (mikrofon zablokowany albo brak zgody). Mów po prostu na głos i porównuj ze słuchu.';render()}}
+function recPlay(){if(!recUrl)return;if(canSpeak())speechSynthesis.cancel();try{const a=new Audio(recUrl);a.play().catch(()=>{})}catch(e){}}
+function vsStart(key,list,onlyNo,limit){let c=list.map(inf=>({inf,s:vs(inf)}));if(onlyNo)c=c.filter(o=>!o.s||o.s.st!=='ok');if(!c.length)c=list.map(inf=>({inf,s:vs(inf)}));const rank=o=>!o.s?1:o.s.st==='no'?0:2;c=shuffle(c).sort((a,b)=>rank(a)-rank(b));if(limit)c=shuffle(c.slice(0,limit));VS={key,base:list,limit,list:c.map(o=>o.inf),i:0,heard:false,ok:0,no:0};recReset()}
+function vPron(key,list,limit){if(!VS||VS.key!==key)vsStart(key,list,false,limit);
+ const good=list.filter(inf=>(vs(inf)||{}).st==='ok').length;
+ const intro=`<div class="tip"><b>Jak to działa:</b> widzisz polskie znaczenie → mówisz na głos trzy formy po angielsku${canRec()?' (najlepiej nagraj się przyciskiem 🎙)':''} → słuchasz prawidłowej wymowy${canRec()?' i swojego nagrania':''} → uczciwie oceniasz, czy brzmiało tak samo.${canSpeak()?'':' <b>Ta przeglądarka nie ma lektora – sprawdzian z wymowy nie zadziała, użyj Safari na iPadzie.</b>'}</div>`;
+ if(VS.i>=VS.list.length)return intro+`<div class="sec" style="text-align:center"><div class="big">${VS.ok}/${VS.list.length}</div><p>Tyle czasowników wymówiłaś dobrze w tej rundzie. Wymowa dobrze: ${good}/${list.length}.</p><div class="row" style="justify-content:center"><button data-act="vb-pagain" data-v="no">Powtórz te z błędną wymową</button><button class="ghost" data-act="vb-pagain" data-v="all">${VS.limit?'Nowe losowanie':'Wszystkie od nowa'}</button></div></div>`;
+ const inf=VS.list[VS.i],V=VERBS[inf];
+ const recBtns=canRec()?`<button class="ghost" data-act="vb-rec">${REC?'■ Zakończ nagrywanie':'🎙 '+(recUrl?'Nagraj jeszcze raz':'Nagraj się')}</button>${recUrl&&!REC?`<button class="ghost" data-act="vb-recplay">▶ Moje nagranie</button>`:''}`:'';
+ return intro+`<p class="cnt">Czasownik ${VS.i+1} z ${VS.list.length} · wymowa dobrze ${good}/${list.length}</p><div class="flash"><div class="f">${V.pl}</div>${VS.heard?`<div class="b"><div class="vforms">${vTriple(inf)}</div>${V.note?`<div class="meta" style="margin-top:6px">${V.note}</div>`:''}</div>`:`<p class="meta">Powiedz na głos wszystkie trzy formy po angielsku. Potem posłuchaj, jak brzmią poprawnie.</p>`}</div>
+ ${REC?'<p class="cnt" style="color:var(--coral)"><b>● Nagrywam…</b> mów teraz, potem zakończ.</p>':''}${recMsg?`<p class="meta" style="text-align:center">${recMsg}</p>`:''}
+ <div class="row" style="justify-content:center">${recBtns}${VS.heard?`<button class="ghost" data-act="vb-say" data-v="${inf}">🔊 Wzór jeszcze raz</button>`:`<button data-act="vb-hear">🔊 Posłuchaj prawidłowej wymowy</button>`}</div>
+ ${VS.heard?`<div class="row" style="justify-content:center"><button class="coral" data-act="vb-p" data-v="no">Brzmiało inaczej</button><button data-act="vb-p" data-v="ok">Wymówiłam dobrze ✓</button></div>`:''}`}
 
 /* zdarzenia angielskiego */
 function vFocus(){setTimeout(()=>{const e=[...app.querySelectorAll('[data-vin]:not([readonly])')].find(x=>!x.value)||app.querySelector('[data-vin]:not([readonly])');if(e)try{e.focus({preventScroll:false})}catch(_){e.focus()}else{const n=document.getElementById('vbnext');if(n)n.focus()}},30)}
@@ -1282,6 +1308,12 @@ function vbClick(a,v){
  if(a==='vb-c'){const inf=VC.list[VC.i];const s=P.vb[inf]||(P.vb[inf]={});const o=s.o||{n:0};s.o={st:v,n:o.n+1,last:Date.now()};if(v==='ok')VC.ok++;else VC.no++;VC.i++;VC.show=false;
   if(VC.i>=VC.list.length)logRes(VC.key,'fiszki',`${VC.key.startsWith('kartkowka-')?'Sprawdzian ustny':'Fiszki ustne'}: dobrze ${VC.ok}/${VC.list.length}`);else save();render();return}
  if(a==='vb-cagain'){vcStart(VC.key,VC.base,v==='no',VC.limit);render();return}
+ if(a==='vb-rec'){if(REC){try{REC.stop()}catch(e){REC=null;render()}}else recStart();return}
+ if(a==='vb-recplay'){recPlay();return}
+ if(a==='vb-hear'){if(REC){try{REC.stop()}catch(e){}}VS.heard=true;speak(vSay(VS.list[VS.i]));render();return}
+ if(a==='vb-p'){const inf=VS.list[VS.i];const s=P.vb[inf]||(P.vb[inf]={});const o=s.s||{n:0};s.s={st:v,n:o.n+1,last:Date.now()};if(v==='ok')VS.ok++;else VS.no++;VS.i++;VS.heard=false;recReset();
+  if(VS.i>=VS.list.length)logRes(VS.key,'wymowa',`${VS.key.startsWith('kartkowka-')?'Sprawdzian z wymowy':'Wymowa'}: dobrze ${VS.ok}/${VS.list.length}`);else save();render();return}
+ if(a==='vb-pagain'){vsStart(VS.key,VS.base,v==='no',VS.limit);render();return}
  if(a==='vb-type'){VTYPE=v;lsSet('nauka-ang-typ',v);render();return}
  const list=()=>view.k==='mix'?vRangeList():TOPICS[view.t].verbs,N=()=>view.k==='mix'?20:15;
  if(a==='vb-wstart'||a==='vb-wagain'){if(a==='vb-wagain'&&VT)VTYPE=VT.type;vtStart(vKey(),list(),N(),false);render();window.scrollTo(0,0);vFocus();return}
@@ -1290,20 +1322,20 @@ function vbClick(a,v){
  if(a==='vb-check'){vCheck();render();vFocus();return}
  if(a==='vb-pick'){const it=VT.items[VT.i];if(it.res)return;it.ans.m=v;vRecord(it,v===it.inf);render();vFocus();return}
  if(a==='vb-next'){VT.i++;if(VT.i>=VT.items.length)vFinish();render();window.scrollTo(0,0);vFocus();return}
- if(a==='vb-range'){const i=+v;VRANGE=VRANGE.includes(i)?VRANGE.filter(x=>x!==i):VRANGE.concat(i);if(!VRANGE.length)VRANGE=[i];lsSet('nauka-ang-zakres',JSON.stringify(VRANGE));VT=null;VC=null;render();return}
- if(a==='vb-mode'){VM=v||null;VT=null;VC=null;render();window.scrollTo(0,0);return}
+ if(a==='vb-range'){const i=+v;VRANGE=VRANGE.includes(i)?VRANGE.filter(x=>x!==i):VRANGE.concat(i);if(!VRANGE.length)VRANGE=[i];lsSet('nauka-ang-zakres',JSON.stringify(VRANGE));VT=null;VC=null;VS=null;render();return}
+ if(a==='vb-mode'){VM=v||null;VT=null;VC=null;VS=null;recReset();render();window.scrollTo(0,0);return}
 }
 app.addEventListener('keydown',e=>{const inp=e.target.closest&&e.target.closest('[data-vin]');if(!inp||e.key!=='Enter')return;e.preventDefault();
  if(!VT||VT.done)return;const it=VT.items[VT.i];if(it.res){vbClick('vb-next');return}
  const all=[...app.querySelectorAll('[data-vin]')],nx=all.slice(all.indexOf(inp)+1).find(x=>!x.value);if(nx){nx.focus();return}vbClick('vb-check')});
-app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;if(a.startsWith('vb-'))vbClick(a,b.dataset.v)});
+app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;if(a==='tab'&&REC)recReset();if(a.startsWith('vb-'))vbClick(a,b.dataset.v)});
 
 /* ======================= ZDARZENIA ======================= */
 function route(){const h=location.hash.slice(1);stopSession();
  if(TOPICS[h]){view={k:'topic',t:h,tab:'learn'};startSession(h)}
  else if(h.startsWith('kartkowka-')&&SUBJ[h.slice(10)]){view={k:'mix',s:h.slice(10)};startSession(h)}
  else if(h==='postep')view={k:'prog'};else view={k:'home'};
- TS=null;FC=null;openShown={};VT=null;VC=null;VM=null;if(window.speechSynthesis)try{speechSynthesis.cancel()}catch(e){}render();window.scrollTo(0,0)}
+ TS=null;FC=null;openShown={};VT=null;VC=null;VM=null;VS=null;recReset();if(window.speechSynthesis)try{speechSynthesis.cancel()}catch(e){}render();window.scrollTo(0,0)}
 addEventListener('hashchange',route);
 function finishTest(){TS.done=true;const pc=TS.max?Math.round(TS.score/TS.max*100):0;logRes(TS.key,'test',`${TS.key.startsWith('kartkowka-')?mockName(SUBJ[TS.key.slice(10)]):'Test'}: ${Math.round(TS.score*10)/10}/${TS.max} (${pc}%)`)}
 app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,v=b.dataset.v;
